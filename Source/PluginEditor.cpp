@@ -1,4 +1,4 @@
-// Shuttered v1.4.4 · Build 40 · 2026-11-29
+// Shuttered v1.4.5 · Build 41 · 2026-11-29
 #include "PluginEditor.h"
 #include "Version.h"
 
@@ -1897,7 +1897,10 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
 {
     fingerCursor = makeFingerCursor();
     carbon = makeCarbonTile();
-    logo = ImageCache::getFromMemory (BinaryData::LogoShutter_png, BinaryData::LogoShutter_pngSize);
+    // Schriftzug als Vektor: alle <path d="..."> der SVG zu einem Pfad zusammenfassen (bleibt bei jedem Zoom scharf)
+    if (auto xml = XmlDocument::parse (String::fromUTF8 (BinaryData::ShutteredSchriftzug_svg, BinaryData::ShutteredSchriftzug_svgSize)))
+        for (auto* e : xml->getChildWithTagNameIterator ("path"))
+            logoPath.addPath (Drawable::parseSVGPath (e->getStringAttribute ("d")));
     housiLogo = ImageCache::getFromMemory (BinaryData::HousiLogoWhite_png, BinaryData::HousiLogoWhite_pngSize);
 
     addAndMakeVisible (envelope);
@@ -2683,6 +2686,8 @@ void MainPanel::showRelease (std::function<void()> then)
 void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
 {
     const auto text = Lang::t (
+        "1.4.5 (Beta)\n"
+        "  \xe2\x80\xa2  Neuer Schriftzug SHUTTERED und neues Icon \xc2\xabSH\xc2\xbb, bunt und bei jedem Zoom scharf\n\n"
         "1.4.4 (Beta)\n"
         "  \xe2\x80\xa2  Updates kommen jetzt von github.com/housi666/Shuttered\n\n"
         "1.4.3 (Beta)\n"
@@ -2812,6 +2817,8 @@ void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
         "0.1.1\n"
         "  \xe2\x80\xa2  Mischpult-Optik mit LED-Drehkn\xc3\xb6" "pfen, Presets, ziehbare Anzeige\n"
         "  \xe2\x80\xa2  Sync in Notenwerten, BPM-Anzeige, Invert, automatische Versionsnummer",
+        "1.4.5 (Beta)\n"
+        "  \xe2\x80\xa2  New SHUTTERED lettering and new \"SH\" icon, colourful and sharp at every zoom\n\n"
         "1.4.4 (Beta)\n"
         "  \xe2\x80\xa2  Updates now come from github.com/housi666/Shuttered\n\n"
         "1.4.3 (Beta)\n"
@@ -3672,19 +3679,19 @@ void MainPanel::paint (Graphics& g)
                 screenBezel.withTrimmedTop (screenBezel.getHeight() - 15).withTrimmedRight (18), Justification::centredRight);
 
     // Logo
-    if (logo.isValid())
+    if (! logoPath.isEmpty())
     {
+        // Schriftzug SHUTTERED (Hypik) links in die Logo-Fläche einpassen, mit bunter Regenbogen-Farbe füllen (wie das Icon)
         const auto la = logoArea.toFloat();
-        const float h = la.getHeight();
-        const float w = h * (float) logo.getWidth() / (float) logo.getHeight();
-        // Logo ist weiss mit Transparenz -> als Maske mit bunter Regenbogen-Farbe fuellen (wie das Icon)
-        const auto lr = Rectangle<float> (la.getX(), la.getY(), jmin (w, la.getWidth()), h);
+        auto p = logoPath;
+        p.applyTransform (p.getTransformToScaleToFit (la, true, Justification::centredLeft));
+        const auto lr = p.getBounds();
         ColourGradient rb (Colour (0xffff3d6e), lr.getX(), 0.0f, Colour (0xffa85cff), lr.getRight(), 0.0f, false);
         rb.addColour (0.25, Colour (0xffffb02e));
         rb.addColour (0.50, Colour (0xff3ddc84));
         rb.addColour (0.75, Colour (0xff2fc4ff));
         g.setGradientFill (rb);
-        g.drawImage (logo, lr, RectanglePlacement::xLeft | RectanglePlacement::yMid, true);
+        g.fillPath (p);
     }
 
     // Pult-Sektionen mit Carbon

@@ -1,4 +1,4 @@
-Shuttered v1.4.4 · Build 40 · 2026-11-29
+Shuttered v1.4.5 · Build 41 · 2026-11-29
 
 SHUTTERED - VST3-Plugin + Standalone-App
 =======================================
@@ -51,7 +51,7 @@ WEITERGEBEN AN BENUTZER (ohne Zusatzinstallationen):
  Beides steht nur an EINER Stelle in CMakeLists.txt:
    project(HousiShutter VERSION x.y.z)   -> Versionsnummer
    set(HOUSI_PHASE Beta)                 -> Phase (ein Wort, z. B. Alpha, Beta, Release)
-   set(HOUSI_BUILD 40)                   -> Build-Nummer, fortlaufend (+1 pro Änderung)
+   set(HOUSI_BUILD 41)                   -> Build-Nummer, fortlaufend (+1 pro Änderung)
  Version, Build und Datum stehen ausserdem in der ersten Zeile jeder Datei.
  Sichtbar in build.bat, im Plugin-Fenster, im Fenstertitel der App, im
  Changelog, im Installer und in den Dateieigenschaften der .exe.
@@ -296,7 +296,13 @@ NEU IN 1.2.1
 ------------
  - Test-Update (Update-Hinweis, Ladefenster, Installation).
 
-NEU IN 1.4.4
+NEU IN 1.4.5
+------------
+ - Neuer Schriftzug SHUTTERED und neues Icon «SH» in der Schrift Hypik, bunt wie bisher.
+   Quelle: Claude Plugins\Logos\Shuttered Schriftzug und Icon.svg, im Projekt Resources\ShutteredSchriftzug.svg
+   und Resources\ShutteredIcon_SH.svg. Der Schriftzug wird als Vektor gezeichnet (scharf bei jedem Zoom).
+
+neu in 1.4.4
 ------------
  - Update-Quelle ist jetzt github.com/housi666/Shuttered (Repository umbenannt).
  - Der Code liegt auf GitHub und wird mit GitHub Desktop hochgeladen.
