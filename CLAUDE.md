@@ -1,4 +1,4 @@
-Shuttered v1.4.3 · Build 39 · 2026-11-29 · CLAUDE.md
+Shuttered v1.4.4 · Build 40 · 2026-11-29 · CLAUDE.md
 
 # Shuttered
 
@@ -7,8 +7,8 @@ Kostenlos, darf weitergegeben werden. Verteilung über GitHub Releases. Ein Laie
 Gemeinsame Regeln: ..\CLAUDE.md
 
 ## Stand
-- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.3 · Build 39. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F6, F9, F10, F12, F13, F15 bis F17): zuerst lesen.
-- Build 39 ist lokal zu testen (App-Name, bunter Schriftzug SHUTTERED, Mauszeiger, glasige Tasten, Zoom wie RoutedMidi, Preset-Leiste bei schmalem Fenster).
+- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.4 · Build 40. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F6, F9, F10, F12, F13, F15 bis F17): zuerst lesen.
+- Build 40 ist lokal zu testen (App-Name, bunter Schriftzug SHUTTERED, Mauszeiger, glasige Tasten, Zoom wie RoutedMidi, Preset-Leiste bei schmalem Fenster).
 
 ## Dateien
 - RoadMap.txt, Changelog.txt, ANLEITUNG.txt
@@ -25,8 +25,7 @@ Gemeinsame Regeln: ..\CLAUDE.md
 ## Wichtig zu wissen
 - Produktname überall „Shuttered“. Interne Kennungen (Plugin-Kennung, Installer-AppId, CMake-Ziel HousiShutter) bleiben unverändert.
 - Datenordner %APPDATA%\Shuttered, Übernahme aus „Housi-Shuttered“ / „Housi Shutter“.
-- GitHub-Repo heisst noch housi666/Housi-Shuttered. Umbenennen in housi666/Shuttered macht Housi selbst;
-  erst danach HOUSI_GITHUB_REPO in CMakeLists.txt anpassen.
+- GitHub-Repo: housi666/Shuttered (umbenannt am 29.11.2026, vorher Housi-Shuttered, alte Adresse leitet weiter).
 - Akzentfarben: Cyan #4dd4ff mit Gelb #ffd23a.
 - Zoom und Startgrösse wie RoutedMidi (Mausrad zoomt, Fenstergrösse global in Shuttered.settings: windowW/windowH).
   Abweichung (28.11.2026): über Reglern und Tempo-Drehrad dreht das Mausrad den Wert, dort zoomt Ctrl + Mausrad.

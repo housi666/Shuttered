@@ -1,4 +1,4 @@
-; Shuttered v1.4.3 · Build 39 · 2026-11-29
+; Shuttered v1.4.4 · Build 40 · 2026-11-29
 ; Installer fuer Shuttered (Inno Setup 6 oder 7)
 ; AppId bleibt gleich wie bei "Housi Shutter" / "Housi-Shuttered" -> alte Installation wird ersetzt
 #define AppName "Shuttered"
@@ -27,8 +27,8 @@ VersionInfoCompany=Housi Guntern (@housi_666)
 VersionInfoCopyright=(c) Housi Guntern - Instagram / TikTok @housi_666
 VersionInfoDescription=Shuttered Setup - Housi Guntern (@housi_666)
 VersionInfoProductName=Shuttered
-AppPublisherURL=https://github.com/housi666/Housi-Shuttered
-AppUpdatesURL=https://github.com/housi666/Housi-Shuttered/releases
+AppPublisherURL=https://github.com/housi666/Shuttered
+AppUpdatesURL=https://github.com/housi666/Shuttered/releases
 DefaultDirName={autopf}\{#AppName}
 UsePreviousAppDir=no
 UsePreviousGroup=no

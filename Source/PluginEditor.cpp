@@ -1,4 +1,4 @@
-// Shuttered v1.4.3 · Build 39 · 2026-11-29
+// Shuttered v1.4.4 · Build 40 · 2026-11-29
 #include "PluginEditor.h"
 #include "Version.h"
 
@@ -1216,9 +1216,9 @@ namespace
                   "Standalone app",
                   "On first start the audio is muted for safety. First choose inputs and outputs under Settings > Audio, then enable audio. DAW SYNC is locked in the app \xe2\x80\x93 use BPM SYNC for tempo sync." },
                 { "Weitergeben & Haftung",
-                  "Shuttered ist kostenlos und darf gerne weitergegeben werden. Die Nutzung erfolgt auf eigene Gefahr \xe2\x80\x93 immer mit leiser Lautst\xc3\xa4rke beginnen. F\xc3\xbcr Dateien, die nicht direkt von Housi oder \xc3\xbc" "ber die offiziellen Links kommen (github.com/housi666/Housi-Shuttered, @housi_666), wird keine Verantwortung \xc3\xbc" "bernommen.",
+                  "Shuttered ist kostenlos und darf gerne weitergegeben werden. Die Nutzung erfolgt auf eigene Gefahr \xe2\x80\x93 immer mit leiser Lautst\xc3\xa4rke beginnen. F\xc3\xbcr Dateien, die nicht direkt von Housi oder \xc3\xbc" "ber die offiziellen Links kommen (github.com/housi666/Shuttered, @housi_666), wird keine Verantwortung \xc3\xbc" "bernommen.",
                   "Sharing & liability",
-                  "Shuttered is free and may be shared. Use at your own risk \xe2\x80\x93 always start at a low volume. No responsibility is accepted for files that do not come directly from Housi or via the official links (github.com/housi666/Housi-Shuttered, @housi_666)." },
+                  "Shuttered is free and may be shared. Use at your own risk \xe2\x80\x93 always start at a low volume. No responsibility is accepted for files that do not come directly from Housi or via the official links (github.com/housi666/Shuttered, @housi_666)." },
                 { "Hinweise beim Start",
                   "Beim Start erscheinen einmalig der Willkommens-Hinweis zur fertigen Version und der wichtige Hinweis, bei neuen Versionen der Changelog, in der App der Ton-Hinweis und der Hinweis, wo diese Anleitung ist (bis \xc2\xabNie wieder anzeigen\xc2\xbb). Zum Schluss kommt die Meldung zum Zoom mit dem Mausrad.",
                   "Notices on start",
@@ -2616,7 +2616,7 @@ void MainPanel::showPreAlpha (std::function<void()> then)
         "\n"
         "Bitte sichere deine Projekte regelm\xc3\xa4ssig und beginne immer mit leiser Lautst\xc3\xa4rke.\n"
         "\n"
-        "F\xc3\xbcr Dateien, die nicht direkt von mir oder \xc3\xbc" "ber meine offiziellen Links kommen (github.com/housi666/Housi-Shuttered, Instagram / TikTok @housi_666), \xc3\xbc" "bernehme ich keinerlei Verantwortung.",
+        "F\xc3\xbcr Dateien, die nicht direkt von mir oder \xc3\xbc" "ber meine offiziellen Links kommen (github.com/housi666/Shuttered, Instagram / TikTok @housi_666), \xc3\xbc" "bernehme ich keinerlei Verantwortung.",
         "Shuttered is developed free of charge and with a lot of care. Still, use it at your own risk. No liability is accepted for:\n"
         "\n"
         "  \xe2\x80\xa2  problems and malfunctions\n"
@@ -2627,7 +2627,7 @@ void MainPanel::showPreAlpha (std::function<void()> then)
         "\n"
         "Please back up your projects regularly and always start at a low volume.\n"
         "\n"
-        "I accept no responsibility whatsoever for files that do not come directly from me or via my official links (github.com/housi666/Housi-Shuttered, Instagram / TikTok @housi_666).");
+        "I accept no responsibility whatsoever for files that do not come directly from me or via my official links (github.com/housi666/Shuttered, Instagram / TikTok @housi_666).");
 
     info.show (Lang::t ("Wichtiger Hinweis", "Important notice"), text,
                Lang::t ("Verstanden", "I understand"), then, {}, nullptr, then);
@@ -2653,7 +2653,7 @@ void MainPanel::showRelease (std::function<void()> then)
         "  \xe2\x80\xa2  Hier wird im Vertrauen unter Musikern gearbeitet.\n"
         "\n"
         "Wichtig\n"
-        "  \xe2\x80\xa2  F\xc3\xbcr Dateien, die nicht direkt von mir oder \xc3\xbc" "ber meine offiziellen Links kommen (github.com/housi666/Housi-Shuttered, @housi_666), \xc3\xbc" "bernehme ich keinerlei Verantwortung.",
+        "  \xe2\x80\xa2  F\xc3\xbcr Dateien, die nicht direkt von mir oder \xc3\xbc" "ber meine offiziellen Links kommen (github.com/housi666/Shuttered, @housi_666), \xc3\xbc" "bernehme ich keinerlei Verantwortung.",
         "The finished version of Shuttered is released! Thanks to everyone who tested and gave feedback.\n"
         "\n"
         "Sharing allowed\n"
@@ -2670,7 +2670,7 @@ void MainPanel::showRelease (std::function<void()> then)
         "  \xe2\x80\xa2  This is built on trust among musicians.\n"
         "\n"
         "Important\n"
-        "  \xe2\x80\xa2  I accept no responsibility whatsoever for files that do not come directly from me or via my official links (github.com/housi666/Housi-Shuttered, @housi_666).");
+        "  \xe2\x80\xa2  I accept no responsibility whatsoever for files that do not come directly from me or via my official links (github.com/housi666/Shuttered, @housi_666).");
 
     info.show (Lang::t ("Shuttered ", "Shuttered ") + HOUSI_VERSION + Lang::t (" \xe2\x80\x93 die fertige Version ist da!", " \xe2\x80\x93 the finished version is here!"),
                text,
@@ -2683,6 +2683,8 @@ void MainPanel::showRelease (std::function<void()> then)
 void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
 {
     const auto text = Lang::t (
+        "1.4.4 (Beta)\n"
+        "  \xe2\x80\xa2  Updates kommen jetzt von github.com/housi666/Shuttered\n\n"
         "1.4.3 (Beta)\n"
         "  \xe2\x80\xa2  Shuttered ist wieder Beta: Neuerungen werden zuerst getestet, Updates funktionieren weiter\n\n"
         "1.4.2\n"
@@ -2810,6 +2812,8 @@ void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
         "0.1.1\n"
         "  \xe2\x80\xa2  Mischpult-Optik mit LED-Drehkn\xc3\xb6" "pfen, Presets, ziehbare Anzeige\n"
         "  \xe2\x80\xa2  Sync in Notenwerten, BPM-Anzeige, Invert, automatische Versionsnummer",
+        "1.4.4 (Beta)\n"
+        "  \xe2\x80\xa2  Updates now come from github.com/housi666/Shuttered\n\n"
         "1.4.3 (Beta)\n"
         "  \xe2\x80\xa2  Shuttered is beta again: new features are tested first, updates keep working\n\n"
         "1.4.2\n"
