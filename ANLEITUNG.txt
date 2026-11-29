@@ -1,0 +1,344 @@
+Shuttered v1.4.3 · Build 39 · 2026-11-29
+
+SHUTTERED - VST3-Plugin + Standalone-App
+=======================================
+
+EINMALIG INSTALLIEREN (kostenlos):
+ 1. Visual Studio Community (oder "Build Tools for Visual Studio")
+    https://visualstudio.microsoft.com/de/downloads/
+    -> Beim Installieren "Desktopentwicklung mit C++" ankreuzen.
+ 2. CMake: https://cmake.org/download/  (Windows x64 Installer,
+    Option "Add CMake to the PATH" wählen)
+ 3. Git:   https://git-scm.com/download/win
+
+BAUEN:
+ 1. Diesen Ordner irgendwo entpacken (z.B. Dokumente\Shuttered).
+ 2. Doppelklick auf build.bat  (erster Build ca. 5-15 Minuten).
+ 3. Ergebnis im Ordner "fertig":
+      Shuttered.exe   -> Standalone-App, einfach starten
+      Shuttered.vst3  -> Plugin
+ 4. Rechtsklick auf install_vst3.bat -> "Als Administrator ausführen"
+    (kopiert das Plugin nach C:\Program Files\Common Files\VST3)
+ 5. Reaper: Options > Preferences > Plug-ins > VST > "Re-scan".
+    Danach im FX-Browser nach "Shuttered" suchen (VST3).
+
+STANDALONE-APP:
+ Beim ersten Start ist der Ton aus Sicherheitsgründen stumm.
+ Zuerst über den Gabelschlüssel (oben rechts) > Audio > "Audio-Einstellungen
+ öffnen" dein Audio-Interface wählen (Eingang + Ausgang), danach
+ "Ton freigeben". Das Signal am Eingang wird dann live "geshuttert".
+ Tempo: In der App gibt es kein Projekttempo - dafür BPM SYNC (eigenes
+ Tempo) oder ohne Sync mit Millisekunden arbeiten. DAW SYNC ist gesperrt.
+
+ALTERNATIVE OHNE VISUAL STUDIO:
+ Ordner in ein (privates) GitHub-Repository hochladen. GitHub baut
+ automatisch (Reiter "Actions"), die fertigen Dateien kannst du dort
+ als "Housi-Shutter-Windows" herunterladen.
+
+WEITERGEBEN AN BENUTZER (ohne Zusatzinstallationen):
+ Am besten über GitHub (siehe oben): Unter "Actions" liegt nach jedem
+ Build die Datei "Shuttered-Setup-v<Version>-Build....exe". Nur diese Datei
+ weitergeben. Sie installiert:
+   - die App (Startmenü + optional Desktop-Verknüpfung)
+   - das VST3-Plugin in C:\Program Files\Common Files\VST3
+   - einen Eintrag zum Deinstallieren in den Windows-Einstellungen
+ Benutzer brauchen sonst nichts (kein Visual Studio, kein C++-Paket).
+
+ Optional lokal: Inno Setup installieren (https://jrsoftware.org/isdl.php),
+ dann erstellt build.bat den Installer automatisch mit.
+
+ VERSIONSNUMMER UND PHASE:
+ Beides steht nur an EINER Stelle in CMakeLists.txt:
+   project(HousiShutter VERSION x.y.z)   -> Versionsnummer
+   set(HOUSI_PHASE Beta)                 -> Phase (ein Wort, z. B. Alpha, Beta, Release)
+   set(HOUSI_BUILD 39)                   -> Build-Nummer, fortlaufend (+1 pro Änderung)
+ Version, Build und Datum stehen ausserdem in der ersten Zeile jeder Datei.
+ Sichtbar in build.bat, im Plugin-Fenster, im Fenstertitel der App, im
+ Changelog, im Installer und in den Dateieigenschaften der .exe.
+
+PRESETS:
+ Gespeichert als XML-Dateien in  %APPDATA%\Shuttered\Presets
+ (Explorer-Adresszeile: %APPDATA%\Shuttered\Presets eingeben).
+ Diese Dateien kann man kopieren und weitergeben.
+ Beim ersten Start werden einige Werks-Presets angelegt.
+
+SCHRIFT:
+ Die Oberfläche verwendet die Schrift "Inter" (wie Stagemate).
+ Sie ist ins Programm eingebettet (Resources\Fonts). Lizenz: SIL Open Font
+ License 1.1 (Resources\Fonts\Inter-OFL-Lizenz.txt) - erlaubt Einbetten und
+ Weitergeben, auch in kommerzieller Software.
+
+TRANSPORT (PLAY / PAUSE / STOP / RECORD):
+ Beim Start steht der Transport immer auf STOP (Signal unverändert).
+ Ohne DAW SYNC (und in der Standalone-App) steuern die Tasten nur den Shutter:
+   PLAY = läuft, PAUSE = hält den aktuellen Zustand, STOP = Signal unverändert.
+ Mit DAW SYNC im Plugin in Reaper sind die Tasten mit Reaper gekoppelt (beide
+ Richtungen), oben in der MODE-Sektion erscheint dann "REAPER".
+ RECORD funktioniert nur im Plugin mit DAW SYNC in Reaper.
+ Die Reaper-Anbindung nutzt die Schnittstelle aus dem REAPER-SDK (Cockos).
+
+MODE-SEKTION:
+ DAW SYNC  = Tempo, Taktposition und Transport aus Reaper (nur Plugin).
+ BPM SYNC  = eigenes, freies Tempo (Plugin und Standalone).
+ Ohne Sync = Längen in Millisekunden.
+ INVERT    = SOUND und MUTE tauschen.
+ MUTE      = Ausgang stumm (unten rechts, wird nicht im Preset gespeichert).
+
+SYNC KNOBS (oben rechts in SOUND und in MUTE):
+ Koppelt die Länge von Sound und Mute: mit Sync LÄNGE SYNC, ohne Sync LÄNGE.
+ In SOUND gedrückt: Mute passt sich an Sound an. In MUTE gedrückt: umgekehrt.
+ Bleibt an, bis eine der Tasten wieder gedrückt wird. Der Zustand ist pro
+ Modus (mit / ohne Sync) getrennt gespeichert. Beim Einschalten blinken die
+ LEDs der beiden gekoppelten Regler 3x grün.
+
+ERSTER START / HINWEISE:
+ - Willkommen zur fertigen Version (einmal): Weitergabe erlaubt, Support und
+   Spenden über die Socials (@housi_666), Haftungsausschluss für inoffizielle Dateien
+ - Wichtiger Hinweis (Haftung, einmal)
+ - Changelog (bei jeder neuen Version)
+ - Standalone: Hinweis, dass der Ton aus Sicherheitsgründen stumm ist
+ - Hinweis, wo die Anleitung ist (TIPPS) - bei jedem Start, bis
+   "Nie wieder anzeigen" gewählt wird
+ - zum Schluss die Meldung "Mit Ctrl + Mausrad zoomen"
+ Diese Einstellungen stehen in %APPDATA%\Shuttered\Shuttered.settings
+ (Datei löschen = alles erscheint wieder wie beim ersten Start).
+
+ANLEITUNG IN DER APP:
+ Taste TIPPS oben rechts: komplette Anleitung nach Kategorien zum Aufklappen,
+ mit Suchfeld, Changelog, wichtigem Hinweis und Support (Instagram / TikTok: @housi_666, Musik auf Bandcamp: housi.bandcamp.com).
+
+EINSTELLUNGEN (Gabelschlüssel oben rechts):
+ Darstellung (Hell / Dunkel / Auto), Sprache (DE / EN), Fenster (Vollbild /
+ Fenstermodus, Zoom), Mauszeiger (Hand / Fadenkreuz / Standard), Audio (nur Standalone),
+ Updates und "Auf Standardwerte zurücksetzen".
+ Zoom: Zoom-Menü neben TIPPS oder Ctrl + Mausrad (5-%-Schritte).
+ Start-Zoom: Plugin 75 %, Standalone 125 % (im Vollbild).
+ F11 = Vollbild an/aus, Esc = zurück in den Fenstermodus (nur Standalone).
+
+UPDATES (GitHub Releases):
+ Die App sucht beim Start automatisch nach einer neuen Version (höchstens alle
+ 12 Stunden, abschaltbar unter Einstellungen > Updates) - oder dort mit
+ "Jetzt nach Updates suchen". Gibt es eine neuere Version, erscheint ein Hinweis
+ mit dem Changelog. "Jetzt installieren" lädt den Installer direkt in der App
+ bzw. im Plugin herunter (Ladefenster mit Fortschritt, abbrechbar), danach wird
+ die Installation bestätigt und der Installer startet. Standalone: die App schliesst
+ sich dafür. Plugin: Reaper schliessen, der Installer wartet darauf.
+ Damit das klappt, muss am Release der Installer (.exe) angehängt sein.
+
+ Einrichten (einmalig):
+  1. Auf github.com ein ÖFFENTLICHES Repository anlegen und diesen Ordner hochladen.
+  2. In CMakeLists.txt eintragen:  set(HOUSI_GITHUB_REPO "housi666/Housi-Shuttered")  (eingetragen)
+ Neue Version veröffentlichen:
+  - Version in CMakeLists.txt erhöhen, hochladen (git push).
+  - Tag setzen und pushen, z. B.:  git tag v0.13.0   und   git push --tags
+    GitHub baut dann automatisch den Installer und erstellt das Release.
+  - Oder von Hand: auf GitHub > Releases > "Draft a new release", Tag v0.13.0,
+    den Installer (Shuttered-Setup-....exe) anhängen, veröffentlichen.
+ Wichtig: Der Tag muss wie die Version heissen (v + Versionsnummer).
+
+ALTE VERSIONEN ENTFERNEN (auch "Housi Shutter" und "Housi-Shuttered"):
+ Der Installer räumt automatisch auf (Option "Alte Versionen
+ entfernen", standardmässig an):
+  - die alte JSFX-Version "Housi Shutter" in %APPDATA%\REAPER\Effects (auch Unterordner)
+  - doppelte / alte Plugin-Kopien in den üblichen VST3-Ordnern
+  - das alte Plugin wird vor dem Kopieren immer komplett gelöscht
+  - optional: Reaper-Plugin-Liste zurücksetzen (Reaper liest beim Start neu ein)
+ Reaper muss dafür geschlossen sein - der Installer fragt nach.
+ Auf dem eigenen Rechner macht install_vst3.bat dasselbe.
+ Danach gibt es in Reaper nur noch "VST3: Shuttered".
+
+WEITERGABE, SUPPORT, SPENDEN:
+ Shuttered darf weitergegeben und geteilt werden und bleibt zur Nutzung
+ komplett frei. Bei Problemen: Instagram / TikTok @housi_666. Ein Spendenlink folgt;
+ wer schon jetzt spenden möchte, meldet sich ebenfalls auf den Socials.
+ Für Dateien, die nicht direkt von Housi oder über die offiziellen Links kommen
+ (github.com/housi666/Housi-Shuttered, @housi_666), wird keine Verantwortung übernommen.
+
+RELEASE-TEXT AUF GITHUB:
+ Im Ordner Releases liegt pro Version eine Datei Release-Notes-v<Version>.md.
+ Deren Inhalt in das Beschreibungsfeld des GitHub-Releases kopieren.
+ Die App zeigt im Update-Hinweis nur den Teil ab "## Changelog".
+
+=============================================
+VERSIONSGESCHICHTE (Details auch im Changelog in der App)
+=============================================
+
+NEU IN 0.9.0
+------------
+ - DAW SYNC (früher SYNC): Tempo und Transport aus Reaper. In der Standalone-App gesperrt.
+ - BPM SYNC: freies, eigenes Tempo - im Plugin unabhängig vom Projekttempo.
+ - MUTE-Taste unten rechts im Bereich MODE (nicht Teil der Presets).
+ - Zoom: Ctrl + Mausrad (Plugin und Standalone). Plugin startet mit 75 %.
+ - TIPPS: komplette Anleitung nach Kategorien, mit Suche und Support
+   (Instagram / TikTok: @housi_666).
+
+NEU IN 0.10.0
+-------------
+ - Zoom-Menü oben rechts neben TIPPS.
+ - SYNC GLEICH (oben rechts im Bereich SOUND): Mute übernimmt LÄNGE SYNC von Sound.
+   Schaltet aus, sobald einer der beiden Regler verändert wird.
+ - Beim Start erscheint ein Hinweis, wo die Anleitung ist - bis "Nie wieder anzeigen".
+ - Kurvenmenü mit Beispielsymbolen.
+ - Changelog / Beta-Hinweis aus den Tipps führen zurück zu den Tipps.
+
+NEU IN 0.11.0
+-------------
+ - Neues Gabelschlüssel-Symbol für die Einstellungen.
+ - BPM-Anzeige: Wert mittig, Anzeige so hoch wie der Wert.
+ - SYNC KNOBS (früher SYNC GLEICH): koppelt LÄNGE SYNC von Sound und Mute.
+   Bleibt an, bis die Taste wieder gedrückt wird. Beide Regler laufen gemeinsam.
+   Beim Einschalten blinken die LEDs der beiden Regler 3x grün.
+
+NEU IN 0.11.1
+-------------
+ - Status unter dem BPM-Wert als kleines Display.
+
+NEU IN 0.11.2
+-------------
+ - SYNC KNOBS auch im Bereich MUTE. Beide Tasten schalten gemeinsam.
+   In SOUND gedrückt: Mute passt sich an Sound an. In MUTE gedrückt: Sound passt sich an Mute an.
+ - Beim Start zum Schluss eine Meldung: Zoom mit Ctrl + Mausrad.
+
+NEU IN 0.12.0
+-------------
+ - Housi Shutter ist jetzt Beta (statt Pre-Alpha). Der Beta-Hinweis erscheint einmal neu.
+ - SYNC KNOBS koppelt auch LÄNGE (ohne Sync) - jeweils das aktive Reglerpaar.
+ - Beim Einschalten blinken auch die LÄNGE-LEDs 3x grün.
+
+NEU IN 0.12.1
+-------------
+ - Blinkende LEDs bei SYNC KNOBS komplett grün.
+ - SYNC KNOBS pro Modus getrennt gespeichert (mit Sync / ohne Sync).
+   Beim Wechsel des Modus zeigt SYNC KNOBS den Zustand dieses Modus (anfangs aus).
+
+NEU IN 0.12.2
+-------------
+ - Phase (Beta) steht in CMakeLists.txt: set(HOUSI_PHASE Beta)
+   build.bat zeigt Version und Phase an, die App zeigt sie neben der Versionsnummer.
+
+NEU IN 0.12.3
+-------------
+ - Beim Start steht der Transport auf Stopp (Signal läuft unverändert durch).
+
+NEU IN 0.12.4
+-------------
+ - ANLEITUNG.txt und Anleitung in der App überarbeitet und auf den aktuellen Stand gebracht.
+
+NEU IN 0.12.5
+-------------
+ - Tipps: Bandcamp-Link (housi.bandcamp.com), alle Social-Links mit Symbol.
+
+NEU IN 0.13.0
+-------------
+ - Update-Funktion über GitHub Releases (Einstellungen > Updates).
+   Automatisch beim Start (abschaltbar) und "Jetzt nach Updates suchen".
+ - GitHub-Workflow erstellt bei einem Tag (z. B. v0.13.0) automatisch das Release mit Installer.
+
+NEU IN 0.13.1
+-------------
+ - Installer und install_vst3.bat entfernen alte Versionen (JSFX, doppelte Plugins)
+   und setzen die Reaper-Plugin-Liste zurück. Reaper muss geschlossen sein.
+
+NEU IN 0.14.0
+-------------
+ - Neuer Name: Housi-Shuttered (Aussehen unverändert). Dateien: Housi-Shuttered.exe,
+   Housi-Shuttered.vst3, Installer Housi-Shuttered-Setup-....exe.
+ - Presets, Einstellungen und Audio-Einstellungen werden beim ersten Start automatisch
+   aus dem alten Ordner "Housi Shutter" übernommen.
+ - Update-Quelle: github.com/housi666/Housi-Shuttered (Releases).
+ - Installer entfernt das alte "Housi Shutter" (Plugin, Programmordner, Verknüpfungen).
+
+NEU IN 0.14.1
+-------------
+ - Test-Update für die Update-Funktion.
+
+NEU IN 0.15.0
+-------------
+ - Mauszeiger wählbar (Einstellungen > Mauszeiger): Hand (offen / geschlossen beim
+   Drücken / zeigend über Tasten), Fadenkreuz (Hitmarker beim Klicken, geht kurz rot
+   auf) oder Standard-Mauszeiger. Symbole in Resources\Cursors (SVG).
+
+NEU IN 1.0.0
+------------
+ - Die fertige Version ist da (Phase: Release).
+ - Einmaliges Willkommens-Fenster: Weitergabe erlaubt, Support und Spenden über die
+   Socials, Haftungsausschluss für Dateien aus inoffiziellen Quellen.
+ - Beta-Hinweis ersetzt durch "Wichtiger Hinweis".
+ - Update-Hinweis zeigt den Changelog der neuen Version (Teil ab "## Changelog").
+
+NEU IN 1.0.1
+------------
+ - Fadenkreuz: Hitmarker erscheint genau in der Mitte (Klickpunkt korrigiert).
+ - Hand-Zeiger: Klickpunkt korrigiert.
+
+NEU IN 1.1.0
+------------
+ - Updates direkt aus der App bzw. dem Plugin installieren: Ladefenster mit
+   Fortschrittsbalken, Bestätigung, Installer startet automatisch.
+   (Funktioniert ab dieser Version - ältere Versionen öffnen noch die Download-Seite.)
+
+NEU IN 1.1.1
+------------
+ - Test-Update für die Installation direkt aus der App.
+
+NEU IN 1.2.0
+------------
+ - Beim Start zeigt der Changelog nur die neueste Version, der Rest steht unter TIPPS > Changelog.
+ - Einstellungen: Taste "Support & Socials" ganz unten - öffnet die Tipps (Hilfe & Support),
+   die Social-Links leuchten 3x gelb auf.
+ - Installer und Programm: Herausgeber "Housi Guntern (Instagram / TikTok @housi_666)".
+   Hinweis: In der Windows-Sicherheitsabfrage steht trotzdem "Unbekannter Herausgeber",
+   solange der Installer nicht mit einem Code-Signing-Zertifikat signiert ist.
+ - Deinstallieren: verlangt, dass Reaper geschlossen ist, entfernt den Plugin-Ordner
+   immer komplett und setzt Reapers Plugin-Liste zurück.
+
+NEU IN 1.2.1
+------------
+ - Test-Update (Update-Hinweis, Ladefenster, Installation).
+
+NEU IN 1.4.3
+------------
+ - Phase wieder Beta (statt Release). Version und Funktionen bleiben, die Update-Funktion bleibt.
+ - Der Willkommens-Hinweis «fertige Version» erscheint nur noch in der Phase Release.
+
+NEU IN 1.4.2
+------------
+ - Bei 1180 x 680 füllt das Pult die ganze Höhe (Mindestbreite des Pults jetzt 1180 statt 1320).
+ - Bei schmalem Fenster wird die Preset-Leiste stufenweise enger (Schrift, Abstände, Preset-Auswahl).
+
+NEU IN 1.4.1
+------------
+ - Zoom wie in RoutedMidi: Das Mausrad zoomt (Breite und Höhe gemeinsam, 10-%-Schritte).
+   Über Reglern und dem Tempo-Drehrad dreht das Mausrad den Wert, dort zoomt Ctrl + Mausrad.
+   Ist ein Fenster offen (Tipps, Einstellungen, Meldung), zoomt nur Ctrl + Mausrad.
+ - Die Oberfläche füllt die ganze Fensterbreite (Entwurfshöhe fest, Breite frei).
+   Erst wenn das Fenster schmaler ist als die Mindestbreite des Pults, bleibt oben und unten Rand.
+ - Startgrösse: Jedes neue Fenster (Plugin und App) öffnet in der zuletzt benutzten Grösse,
+   unabhängig vom Projekt. Beim allerersten Start 1180 x 680. Gespeichert in %APPDATA%\Shuttered.
+
+NEU IN 1.4.0
+------------
+ - Zoom nach Regelwerk: Die Oberfläche passt sich immer der Fenstergrösse an (kein Scrollen mehr).
+   Fenster an der Ecke ziehen oder Ctrl + Mausrad: Breite und Höhe ändern sich gemeinsam
+   in 10-%-Schritten. Grenzen 420 x 320 bis 4096 x 1600, Start 1180 x 680, die Grösse wird gemerkt.
+   "Einpassen" im Zoom-Menü stellt die Standardgrösse wieder her.
+ - Alle Tasten im Glas-Stil von RoutedMidi: dunkles Glas in der Farbe der Taste (Cyan normal, Gelb hervorgehoben,
+   Grün Hardware-Tasten, Rot gefährlich), ein gemeinsames Glanzband läuft über alle Tasten.
+   Umschalter leuchten an voll, aus sind sie abgedunkelt.
+ - Klick-Animation: Rahmen in Cyan, Text eine Linie tiefer und bei normalen Tasten in Cyan.
+ - Mauszeiger im Einstellungsmenü korrigiert: Auswahlfelder und spät erzeugte Elemente zeigen jetzt
+   den richtigen Cursor, auch direkt nach dem Wechsel der Cursor-Art.
+ - Fusszeile auf dem Rahmen: Shuttered, Version, Made by Housi, Coded with Claude.
+ - Neues Programm-Icon: "SH" in der Schrift Over There (Resources/icon.png und icon.ico).
+
+NEU IN 1.3.0
+------------
+ - Neuer Name: Shuttered (Aussehen, Plugin-Kennung und Presets unverändert).
+   Dateien: Shuttered.exe, Shuttered.vst3, Installer Shuttered-Setup-....exe.
+   In Reaper heisst das Plugin jetzt "VST3: Shuttered".
+ - Presets, Einstellungen und Audio-Einstellungen werden beim ersten Start automatisch
+   aus "Housi-Shuttered" (bzw. "Housi Shutter") nach %APPDATA%\Shuttered übernommen.
+ - Installer, install_vst3.bat und Shuttered_entfernen.bat räumen auch "Housi-Shuttered" auf.
+ - Updates funktionieren mit altem und neuem GitHub-Repository-Namen.
+ - Intern: Build-Nummer jetzt fortlaufend (Build 31 statt Zeitstempel), Version, Build
+   und Datum in der ersten Zeile jeder Datei, neue Datei Changelog.txt.

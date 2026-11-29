@@ -1,0 +1,105 @@
+// Shuttered v1.4.3 · Build 39 · 2026-11-29
+#pragma once
+
+#include <juce_data_structures/juce_data_structures.h>
+
+// Sprache der Oberfläche (DE / EN). Weitere Sprachen folgen in späteren Updates.
+namespace Lang
+{
+    enum Id { DE = 0, EN = 1 };
+
+    // Name der Anwendung (Datenordner, Einstellungsdatei)
+    inline const char* appName() { return "Shuttered"; }
+
+    // Datenordner %APPDATA%\Shuttered. Beim ersten Start nach der Umbenennung werden
+    // Presets und Einstellungen aus dem neuesten alten Ordner übernommen
+    // ("Housi-Shuttered", sonst "Housi Shutter").
+    inline juce::File dataFolder()
+    {
+        static const juce::File folder = []
+        {
+            const auto base   = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
+            const auto newDir = base.getChildFile (appName());
+            const juce::String newSettings = juce::String (appName()) + ".settings";
+
+            for (const char* oldName : { "Housi-Shuttered", "Housi Shutter" })
+            {
+                const auto oldDir = base.getChildFile (oldName);
+                if (! newDir.exists() && oldDir.isDirectory())
+                {
+                    oldDir.copyDirectoryTo (newDir);
+                    const auto oldSettings = newDir.getChildFile (juce::String (oldName) + ".settings");
+                    if (oldSettings.existsAsFile())
+                        oldSettings.moveFileTo (newDir.getChildFile (newSettings));
+                }
+
+                // Audio-Einstellungen der Standalone-App (von JUCE direkt in %APPDATA% gespeichert)
+                const auto oldAudio = base.getChildFile (juce::String (oldName) + ".settings");
+                const auto newAudio = base.getChildFile (newSettings);
+                if (oldAudio.existsAsFile() && ! newAudio.exists())
+                    oldAudio.copyFileTo (newAudio);
+            }
+            newDir.createDirectory();
+            return newDir;
+        }();
+        return folder;
+    }
+
+    inline juce::PropertiesFile::Options settingsOptions()
+    {
+        dataFolder(); // alte Daten ggf. übernehmen
+        juce::PropertiesFile::Options o;
+        o.applicationName = appName();
+        o.filenameSuffix = ".settings";
+        o.folderName = appName();
+        o.osxLibrarySubFolder = "Application Support";
+        return o;
+    }
+
+    inline Id& current()
+    {
+        static Id lang = []
+        {
+            juce::PropertiesFile f (settingsOptions());
+            const auto saved = f.getValue ("language");
+            if (saved == "de") return DE;
+            if (saved == "en") return EN;
+            return juce::SystemStats::getUserLanguage().startsWithIgnoreCase ("de") ? DE : EN;
+        }();
+        return lang;
+    }
+
+    inline void set (Id id)
+    {
+        current() = id;
+        juce::PropertiesFile f (settingsOptions());
+        f.setValue ("language", id == DE ? "de" : "en");
+        f.saveIfNeeded();
+    }
+
+    inline juce::String code() { return current() == DE ? "DE" : "EN"; }
+    inline bool isGerman() { return current() == DE; }
+
+    // Sprache wieder wie Windows (gespeicherte Wahl löschen)
+    inline void resetToSystem()
+    {
+        juce::PropertiesFile f (settingsOptions());
+        f.removeValue ("language");
+        f.saveIfNeeded();
+        current() = juce::SystemStats::getUserLanguage().startsWithIgnoreCase ("de") ? DE : EN;
+    }
+
+    // Text in der aktuellen Sprache (beide Texte als UTF-8)
+    inline juce::String t (const char* de, const char* en)
+    {
+        return juce::String::fromUTF8 (current() == DE ? de : en);
+    }
+
+    inline juce::String curveName (int i)
+    {
+        static const char* de[] = { "Linear", "Exponentiell", "Logarithmisch", "S-Kurve", "Sinus", "Treppe" };
+        static const char* en[] = { "Linear", "Exponential", "Logarithmic", "S-Curve", "Sine", "Steps" };
+        i = juce::jlimit (0, 5, i);
+        return juce::String::fromUTF8 (current() == DE ? de[i] : en[i]);
+    }
+}

@@ -1,0 +1,8 @@
+// Shuttered v1.4.3 · Build 39 · 2026-11-29
+#pragma once
+// Automatisch von CMake erzeugt - nicht von Hand bearbeiten.
+#define HOUSI_VERSION       "@PROJECT_VERSION@"
+#define HOUSI_PHASE         "@HOUSI_PHASE@"
+#define HOUSI_BUILD         "@HOUSI_BUILD@"
+#define HOUSI_VERSION_FULL  "v@PROJECT_VERSION@ @HOUSI_PHASE@ (Build @HOUSI_BUILD@)"
+#define HOUSI_GITHUB_REPO   "@HOUSI_GITHUB_REPO@"

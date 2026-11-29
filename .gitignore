@@ -1,0 +1,16 @@
+# Shuttered v1.4.3 · Build 39 · 2026-11-29 · .gitignore
+# Was nicht ins Git-Repository gehört (wird von build.bat jedes Mal neu erzeugt oder ist nur lokal)
+
+# Build-Ordner von CMake (über 1 GB, enthält auch die JUCE-Quellen)
+build/
+
+# Fertige Programme und Installer: kommen als Datei ins GitHub-Release, nicht in den Code
+fertig/
+installer/Output/
+Releases/*.exe
+*.exe
+*.vst3
+
+# Nur lokal
+loeschen/
+build_log.txt
