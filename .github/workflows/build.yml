@@ -1,0 +1,29 @@
+name: Build Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Inno Setup installieren
+        run: choco install innosetup -y --no-progress
+
+      - name: Installer erstellen
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\HousiShutter.iss'
+
+      - name: Installer hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: HousiShutter-Setup
+          path: installer/Output/*.exe

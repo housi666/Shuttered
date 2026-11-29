@@ -1,0 +1,192 @@
+Shuttered v1.4.3 · Build 39 · 2026-11-29
+
+SHUTTERED – CHANGELOG
+Neueste Version zuerst. Zeiten = Schweizer Zeit
+
+Hinweis: Build-Nummern werden ab v1.3.0 fortlaufend gezählt (Build 31 = 31. Version).
+Frühere Builds hatten Zeitstempel; unbekannte Angaben stehen als "-".
+
+** BETA **
+v1.4.3 · Build 39 · 29.11.2026 11:03
+- Shuttered ist wieder Beta (statt Release): Version und Funktionen bleiben, Updates funktionieren weiter
+- Der Willkommens-Hinweis «fertige Version» erscheint nur noch in der Phase Release
+- Intern: .gitignore für GitHub Desktop (build, fertig, Installer und Setups bleiben draussen)
+
+v1.4.2 · Build 38 · 28.11.2026 14:05
+- Bei der Startgrösse 1180 × 680 füllt das Pult jetzt die ganze Höhe (kein Rand oben und unten mehr)
+- Preset-Leiste wird bei schmalem Fenster stufenweise enger (kleinere Schrift und Abstände), damit alle Tasten Platz haben
+
+v1.4.1 · Build 37 · 28.11.2026 11:49
+- Zoom wie in RoutedMidi: Mausrad zoomt Breite und Höhe gemeinsam in 10-%-Schritten (über Reglern und Tempo-Drehrad Ctrl + Mausrad)
+- Die Oberfläche füllt die ganze Fensterbreite (Entwurfshöhe fest, Breite frei)
+- Jedes neue Fenster öffnet in der zuletzt benutzten Grösse, unabhängig vom Projekt (beim ersten Start 1180 × 680)
+- Hinweise zum Zoom in Tipps, Einstellungen und Startmeldung angepasst
+- Intern: Umlaute ä, ö, ü in RoadMap, Changelog und Anleitung
+
+v1.4.0 · Build 36 · 27.11.2026 23:45
+- Schriftzug «SHUTTERED» in der App und «SH» im Icon bunt (Farbverlauf Pink, Orange, Grün, Cyan, Violett)
+
+v1.4.0 · Build 35 · 27.11.2026 21:30
+- Neues Programm-Icon: «SH» in der Schrift Over There (ohne Welle)
+
+v1.4.0 · Build 34 · 23.11.2026 00:05
+- Dateinamen mit «v»: Shuttered-Setup-v1.4.0-Build34.exe und Release-Notes-v1.4.0.md
+
+v1.4.0 · Build 33 · 22.11.2026 23:50
+- Alle Tasten im Glas-Stil von RoutedMidi: dunkles Glas in Tastenfarbe (Cyan, Gelb, Grün, Rot), gemeinsames Glanzband, Klick-Animation in Cyan
+
+v1.4.0 · Build 32 · 22.11.2026 18:33
+- Zoom nach Regelwerk: Oberfläche passt sich der Fenstergrösse an, Ctrl + Mausrad in 10-%-Schritten, Grenzen 420×320 bis 4096×1600, Start 1180×680
+- Mauszeiger im Einstellungsmenü korrigiert (falscher Cursor beim Hovern)
+- Fusszeile: Shuttered, Version, Made by Housi, Coded with Claude
+
+v1.3.0 · Build 31 · 18.11.2026 12:32
+- Neuer Name: Shuttered (Aussehen und Presets unverändert)
+- Dateien heissen jetzt Shuttered.exe und Shuttered.vst3, in Reaper «VST3: Shuttered»
+- Presets und Einstellungen werden beim ersten Start automatisch übernommen
+- Installer entfernt das alte «Housi-Shuttered» vollständig
+- Intern: fortlaufende Build-Nummer statt Zeitstempel (CMakeLists: set(HOUSI_BUILD ...))
+- Intern: Version, Build und Datum in der ersten Zeile jeder Projektdatei
+- Intern: Changelog.txt neu angelegt
+
+v1.2.1 · Build - · -
+- Test-Update: prüft Update-Hinweis, Ladefenster und Installation
+
+v1.2.0 · Build - · 15.11.2026 15:09
+- Beim Start zeigt der Changelog nur noch die neueste Version (alles unter TIPPS > Changelog)
+- Einstellungen: neue Taste «Support & Socials» – öffnet die Tipps, die Social-Links leuchten 3x gelb
+- Installer und Programm nennen Housi Guntern (@housi_666) als Herausgeber
+- Deinstallieren entfernt das Plugin jetzt vollständig (Reaper muss geschlossen sein)
+
+v1.1.1 · Build - · -
+- Test-Update: prüft die Installation direkt aus der App
+
+v1.1.0 · Build - · 15.11.2026 14:23
+- Updates direkt aus der App bzw. dem Plugin installieren
+- Ladefenster mit Fortschrittsbalken, Abbrechen möglich
+- Bestätigung vor der Installation, Installer startet automatisch
+
+v1.0.1 · Build - · -
+- Fadenkreuz: Hitmarker erscheint jetzt genau in der Mitte (kein Versatz mehr)
+- Hand-Zeiger: Klickpunkt korrigiert
+
+** RELEASE **
+v1.0.0 · Build - · -
+- Die fertige Version von Housi-Shuttered ist da!
+- Willkommens-Fenster mit Infos zu Weitergabe, Support und Spenden
+- Beta-Hinweis ersetzt durch «Wichtiger Hinweis»
+- Update-Hinweis zeigt den Changelog der neuen Version
+
+v0.15.0 · Build - · -
+- Neue Mauszeiger: Hand, Fadenkreuz oder Standard (Einstellungen > Mauszeiger)
+- Hand: offen, beim Drücken geschlossen, über Tasten zeigend
+- Fadenkreuz: Hitmarker beim Klicken, geht kurz rot auf – wie im Shooter
+
+v0.14.1 · Build - · -
+- Test-Update: prüft, ob die Update-Funktion funktioniert
+
+v0.14.0 · Build - · 15.11.2026 12:41
+- Neuer Name: Housi-Shuttered (Aussehen unverändert)
+- Presets und Einstellungen werden automatisch übernommen
+- Updates kommen jetzt von github.com/housi666/Housi-Shuttered
+- Installer entfernt das alte «Housi Shutter» vollständig
+
+v0.13.1 · Build - · -
+- Installer entfernt alte Versionen: alte JSFX-Version, doppelte Plugins, alte Plugin-Reste
+- Installer setzt die Reaper-Plugin-Liste zurück und verlangt, dass Reaper geschlossen ist
+
+v0.13.0 · Build - · -
+- Update-Funktion: sucht auf GitHub nach neuen Versionen
+- Einstellungen > Updates: automatisch beim Start (abschaltbar) und «Jetzt suchen»
+- Hinweis mit Neuerungen, Taste zur Download-Seite, Version überspringen
+
+v0.12.5 · Build - · -
+- Tipps: Bandcamp-Link dazu, alle Social-Links mit Symbol
+
+v0.12.4 · Build - · -
+- Anleitung (Tipps und ANLEITUNG.txt) auf den aktuellen Stand gebracht
+
+v0.12.3 · Build - · -
+- Beim Start steht der Transport auf Stopp statt auf Play
+
+v0.12.2 · Build - · -
+- Phase (Beta) wird zusammen mit der Versionsnummer angezeigt
+- build.bat zeigt Version und Phase an
+
+v0.12.1 · Build - · -
+- Blinkende LEDs bei SYNC KNOBS jetzt komplett grün
+- SYNC KNOBS pro Modus getrennt gespeichert (mit und ohne Sync)
+
+** BETA **
+v0.12.0 · Build - · -
+- Housi Shutter ist jetzt Beta (statt Pre-Alpha)
+- SYNC KNOBS koppelt auch LÄNGE (ohne Sync) – jeweils das aktive Reglerpaar
+- Beim Einschalten blinken auch die LÄNGE-LEDs 3x grün
+
+v0.11.2 · Build - · -
+- SYNC KNOBS auch im Bereich MUTE – beide Tasten schalten gemeinsam
+- Die gedrückte Seite gibt den Wert vor (Sound oder Mute)
+- Beim Start zum Schluss eine Meldung: Zoom mit Ctrl + Mausrad
+
+v0.11.1 · Build - · -
+- Status unter dem BPM-Wert (z. B. Tempo aus dem Projekt) als kleines Display
+
+v0.11.0 · Build - · -
+- Neues Gabelschlüssel-Symbol für die Einstellungen
+- BPM-Anzeige: Wert mittig, Anzeige so hoch wie der Wert
+- SYNC GLEICH heisst jetzt SYNC KNOBS: bleibt an, bis es von Hand ausgeschaltet wird
+- SYNC KNOBS: beide Regler laufen gemeinsam, auch wenn nur einer gedreht wird
+- Beim Einschalten blinken die LEDs der beiden Regler 3x grün
+
+v0.10.0 · Build - · -
+- Zoom-Menü oben rechts neben TIPPS
+- Taste SYNC GLEICH (heute SYNC KNOBS): gleicht LÄNGE SYNC von Sound und Mute an
+- Hinweis beim Start, wo die Anleitung ist («Nie wieder anzeigen» möglich)
+- Kurvenmenü mit Beispielsymbolen
+- Changelog und Pre-Alpha aus den Tipps führen zurück zu den Tipps
+
+v0.9.0 · Build - · -
+- MUTE-Taste unten rechts (wird nicht im Preset gespeichert)
+- SYNC heisst jetzt DAW SYNC (in der Standalone-App gesperrt)
+- Neue Taste BPM SYNC: freies Tempo, auch im Plugin
+- Zoom mit Ctrl + Mausrad, Plugin startet mit 75 %
+- Pfeil-Markierungen am Tempo-Drehrad
+- Tipps: komplette Anleitung mit Kategorien, Suche und Support (@housi_666)
+
+v0.8.0 · Build - · -
+- Einstellungen hinter dem Gabelschlüssel (oben rechts) mit aufklappbaren Bereichen
+- Darstellung, Sprache, Fenster, Zoom und Audio jetzt in den Einstellungen
+- Vollbild und Fenstermodus (Standard: Vollbild, Zoom 125 %), F11 und Esc
+- Auf Standardwerte zurücksetzen (mit Nachfrage)
+- TIPPS-Taste oben rechts
+
+v0.7.0 · Build - · -
+- Record-Taste, mit SYNC in Reaper in beide Richtungen gekoppelt
+- Transport-Tasten leuchten farbig: Play grün, Pause gelb, Stop blau, Record rot
+- Sync-Regler und -Werte nur bei aktivem SYNC bedienbar
+- Beim ersten Start: Pre-Alpha-Hinweis, Changelog und Ton-Sicherheitssperre
+
+v0.6.0 · Build - · -
+- Play, Pause und Stop – mit SYNC in Reaper gekoppelt
+
+v0.5.0 · Build - · -
+- Themes: Hell, Dunkel, Auto (wie Windows)
+- SHUTTER-Schriftzug im Housi-Stil, neues Icon, Housi-Logo auf dem Pult
+
+v0.4.0 · Build - · -
+- Deutsch und Englisch
+- Werks-Presets geschützt, Presets duplizieren
+
+v0.3.0 · Build - · -
+- Carbon-Pult, Tempo-Drehrad, Kurven für Attack und Release
+- Zoom unabhängig von der Fenstergrösse, Anzeigen verschiebbar
+- Tipps, Meldungen, Übernehmen, Bildschirm-Spiegelung
+
+v0.2.0 · Build - · -
+- Fenster frei in der Grösse, moderner Bildschirm, Schrift Inter
+- BPM-Eingabe, Sync-Auswahlmenü, Invert-Animation
+
+** PRE-ALPHA **
+v0.1.1 · Build - · -
+- Mischpult-Optik mit LED-Drehknöpfen, Presets, ziehbare Anzeige
+- Sync in Notenwerten, BPM-Anzeige, Invert, automatische Versionsnummer
