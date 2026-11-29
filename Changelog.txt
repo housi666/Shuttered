@@ -1,4 +1,4 @@
-Shuttered v1.4.3 · Build 39 · 2026-11-29
+Shuttered v1.4.4 · Build 40 · 2026-11-29
 
 SHUTTERED – CHANGELOG
 Neueste Version zuerst. Zeiten = Schweizer Zeit
@@ -7,6 +7,10 @@ Hinweis: Build-Nummern werden ab v1.3.0 fortlaufend gezählt (Build 31 = 31. Ver
 Frühere Builds hatten Zeitstempel; unbekannte Angaben stehen als "-".
 
 ** BETA **
+v1.4.4 · Build 40 · 29.11.2026 12:06
+- Updates kommen jetzt von github.com/housi666/Shuttered (Repository umbenannt, die alte Adresse leitet weiter)
+- Intern: Code liegt jetzt auf GitHub (GitHub Desktop), README.md neu
+
 v1.4.3 · Build 39 · 29.11.2026 11:03
 - Shuttered ist wieder Beta (statt Release): Version und Funktionen bleiben, Updates funktionieren weiter
 - Der Willkommens-Hinweis «fertige Version» erscheint nur noch in der Phase Release
@@ -118,6 +122,11 @@ v0.12.1 · Build - · -
 - SYNC KNOBS pro Modus getrennt gespeichert (mit und ohne Sync)
 
 ** BETA **
+v1.4.4 · Build 40 · 29.11.2026 12:06
+- Updates kommen jetzt von github.com/housi666/Shuttered (Repository umbenannt, die alte Adresse leitet weiter)
+- Intern: Code liegt jetzt auf GitHub (GitHub Desktop), README.md neu
+
+BETA_MARK_REMOVE
 v0.12.0 · Build - · -
 - Housi Shutter ist jetzt Beta (statt Pre-Alpha)
 - SYNC KNOBS koppelt auch LÄNGE (ohne Sync) – jeweils das aktive Reglerpaar

@@ -1,4 +1,4 @@
-// Shuttered v1.4.3 · Build 39 · 2026-11-29
+// Shuttered v1.4.4 · Build 40 · 2026-11-29
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>

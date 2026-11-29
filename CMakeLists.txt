@@ -1,4 +1,4 @@
-# Shuttered v1.4.3 · Build 39 · 2026-11-29
+# Shuttered v1.4.4 · Build 40 · 2026-11-29
 cmake_minimum_required(VERSION 3.22)
 
 # C++-Laufzeit fest einbauen -> Benutzer brauchen KEIN "Visual C++ Redistributable"
@@ -7,14 +7,14 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 #  VERSION: nur hier von Hand aendern (Major.Minor.Patch).
 #  BUILD: fortlaufende Nummer, wird bei jeder Aenderung um 1 erhoeht.
 # =====================================================================
-project(HousiShutter VERSION 1.4.3)
+project(HousiShutter VERSION 1.4.4)
 #  PHASE: Entwicklungsphase, ein Wort ohne Leerzeichen (z. B. Alpha, Beta, Release)
 set(HOUSI_PHASE Beta)
 #  UPDATES: GitHub-Repository, in dem die Releases liegen ("besitzer/name").
 #  Leer lassen = Update-Suche zeigt "noch nicht eingerichtet".
-set(HOUSI_GITHUB_REPO "housi666/Housi-Shuttered")
+set(HOUSI_GITHUB_REPO "housi666/Shuttered")
 #  BUILD: fortlaufende Build-Nummer (von Hand bzw. mit jeder Aenderung +1)
-set(HOUSI_BUILD 39)
+set(HOUSI_BUILD 40)
 
 message(STATUS "Shuttered v${PROJECT_VERSION} ${HOUSI_PHASE} (Build ${HOUSI_BUILD})")
 
@@ -40,7 +40,7 @@ juce_add_plugin(HousiShutter
     COMPANY_NAME              "Housi Guntern"
     BUNDLE_ID                 "com.housiguntern.shuttered"
     COMPANY_COPYRIGHT         "(c) Housi Guntern - Instagram / TikTok @housi_666"
-    COMPANY_WEBSITE           "https://github.com/housi666/Housi-Shuttered"
+    COMPANY_WEBSITE           "https://github.com/housi666/Shuttered"
     PLUGIN_MANUFACTURER_CODE  Hous
     PLUGIN_CODE               Hsht
     FORMATS                   VST3 Standalone

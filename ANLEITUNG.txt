@@ -1,4 +1,4 @@
-Shuttered v1.4.3 · Build 39 · 2026-11-29
+Shuttered v1.4.4 · Build 40 · 2026-11-29
 
 SHUTTERED - VST3-Plugin + Standalone-App
 =======================================
@@ -51,7 +51,7 @@ WEITERGEBEN AN BENUTZER (ohne Zusatzinstallationen):
  Beides steht nur an EINER Stelle in CMakeLists.txt:
    project(HousiShutter VERSION x.y.z)   -> Versionsnummer
    set(HOUSI_PHASE Beta)                 -> Phase (ein Wort, z. B. Alpha, Beta, Release)
-   set(HOUSI_BUILD 39)                   -> Build-Nummer, fortlaufend (+1 pro Änderung)
+   set(HOUSI_BUILD 40)                   -> Build-Nummer, fortlaufend (+1 pro Änderung)
  Version, Build und Datum stehen ausserdem in der ersten Zeile jeder Datei.
  Sichtbar in build.bat, im Plugin-Fenster, im Fenstertitel der App, im
  Changelog, im Installer und in den Dateieigenschaften der .exe.
@@ -127,7 +127,7 @@ UPDATES (GitHub Releases):
 
  Einrichten (einmalig):
   1. Auf github.com ein ÖFFENTLICHES Repository anlegen und diesen Ordner hochladen.
-  2. In CMakeLists.txt eintragen:  set(HOUSI_GITHUB_REPO "housi666/Housi-Shuttered")  (eingetragen)
+  2. In CMakeLists.txt eintragen:  set(HOUSI_GITHUB_REPO "housi666/Shuttered")  (eingetragen)
  Neue Version veröffentlichen:
   - Version in CMakeLists.txt erhöhen, hochladen (git push).
   - Tag setzen und pushen, z. B.:  git tag v0.13.0   und   git push --tags
@@ -152,7 +152,7 @@ WEITERGABE, SUPPORT, SPENDEN:
  komplett frei. Bei Problemen: Instagram / TikTok @housi_666. Ein Spendenlink folgt;
  wer schon jetzt spenden möchte, meldet sich ebenfalls auf den Socials.
  Für Dateien, die nicht direkt von Housi oder über die offiziellen Links kommen
- (github.com/housi666/Housi-Shuttered, @housi_666), wird keine Verantwortung übernommen.
+ (github.com/housi666/Shuttered, @housi_666), wird keine Verantwortung übernommen.
 
 RELEASE-TEXT AUF GITHUB:
  Im Ordner Releases liegt pro Version eine Datei Release-Notes-v<Version>.md.
@@ -245,7 +245,7 @@ NEU IN 0.14.0
    Housi-Shuttered.vst3, Installer Housi-Shuttered-Setup-....exe.
  - Presets, Einstellungen und Audio-Einstellungen werden beim ersten Start automatisch
    aus dem alten Ordner "Housi Shutter" übernommen.
- - Update-Quelle: github.com/housi666/Housi-Shuttered (Releases).
+ - Update-Quelle: github.com/housi666/Shuttered (Releases).
  - Installer entfernt das alte "Housi Shutter" (Plugin, Programmordner, Verknüpfungen).
 
 NEU IN 0.14.1
@@ -295,6 +295,11 @@ NEU IN 1.2.0
 NEU IN 1.2.1
 ------------
  - Test-Update (Update-Hinweis, Ladefenster, Installation).
+
+NEU IN 1.4.4
+------------
+ - Update-Quelle ist jetzt github.com/housi666/Shuttered (Repository umbenannt).
+ - Der Code liegt auf GitHub und wird mit GitHub Desktop hochgeladen.
 
 NEU IN 1.4.3
 ------------
