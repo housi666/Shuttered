@@ -1,4 +1,4 @@
-Shuttered v1.4.4 · Build 40 · 2026-11-29
+Shuttered v1.4.5 · Build 41 · 2026-11-29
 
 SHUTTERED – CHANGELOG
 Neueste Version zuerst. Zeiten = Schweizer Zeit
@@ -7,20 +7,24 @@ Hinweis: Build-Nummern werden ab v1.3.0 fortlaufend gezählt (Build 31 = 31. Ver
 Frühere Builds hatten Zeitstempel; unbekannte Angaben stehen als "-".
 
 ** BETA **
-v1.4.4 · Build 40 · 29.11.2026 12:06
+v1.4.5 · Build 41 · 29.11.2026 13:58
+- Neuer Schriftzug SHUTTERED und neues Icon «SH» in der Schrift Hypik, bunt (Pink, Orange, Grün, Cyan, Violett)
+- Der Schriftzug ist jetzt ein Vektor und bleibt bei jedem Zoom scharf
+
+v1.4.4 · Build 40 · 29.11.2026 13:06
 - Updates kommen jetzt von github.com/housi666/Shuttered (Repository umbenannt, die alte Adresse leitet weiter)
 - Intern: Code liegt jetzt auf GitHub (GitHub Desktop), README.md neu
 
-v1.4.3 · Build 39 · 29.11.2026 11:03
+v1.4.3 · Build 39 · 29.11.2026 12:03
 - Shuttered ist wieder Beta (statt Release): Version und Funktionen bleiben, Updates funktionieren weiter
 - Der Willkommens-Hinweis «fertige Version» erscheint nur noch in der Phase Release
 - Intern: .gitignore für GitHub Desktop (build, fertig, Installer und Setups bleiben draussen)
 
-v1.4.2 · Build 38 · 28.11.2026 14:05
+v1.4.2 · Build 38 · 28.11.2026 15:05
 - Bei der Startgrösse 1180 × 680 füllt das Pult jetzt die ganze Höhe (kein Rand oben und unten mehr)
 - Preset-Leiste wird bei schmalem Fenster stufenweise enger (kleinere Schrift und Abstände), damit alle Tasten Platz haben
 
-v1.4.1 · Build 37 · 28.11.2026 11:49
+v1.4.1 · Build 37 · 28.11.2026 12:49
 - Zoom wie in RoutedMidi: Mausrad zoomt Breite und Höhe gemeinsam in 10-%-Schritten (über Reglern und Tempo-Drehrad Ctrl + Mausrad)
 - Die Oberfläche füllt die ganze Fensterbreite (Entwurfshöhe fest, Breite frei)
 - Jedes neue Fenster öffnet in der zuletzt benutzten Grösse, unabhängig vom Projekt (beim ersten Start 1180 × 680)
@@ -122,11 +126,6 @@ v0.12.1 · Build - · -
 - SYNC KNOBS pro Modus getrennt gespeichert (mit und ohne Sync)
 
 ** BETA **
-v1.4.4 · Build 40 · 29.11.2026 12:06
-- Updates kommen jetzt von github.com/housi666/Shuttered (Repository umbenannt, die alte Adresse leitet weiter)
-- Intern: Code liegt jetzt auf GitHub (GitHub Desktop), README.md neu
-
-BETA_MARK_REMOVE
 v0.12.0 · Build - · -
 - Housi Shutter ist jetzt Beta (statt Pre-Alpha)
 - SYNC KNOBS koppelt auch LÄNGE (ohne Sync) – jeweils das aktive Reglerpaar

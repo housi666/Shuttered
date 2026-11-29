@@ -1,4 +1,4 @@
-// Shuttered v1.4.4 · Build 40 · 2026-11-29
+// Shuttered v1.4.5 · Build 41 · 2026-11-29
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -429,7 +429,8 @@ private:
     } clickWatcher;
     juce::Component::SafePointer<juce::Component> pressedComp;
     static bool isClickable (juce::Component* c);
-    juce::Image carbon, logo, housiLogo;
+    juce::Image carbon, housiLogo;
+    juce::Path logoPath;   // Schriftzug SHUTTERED (Hypik) als Vektor, aus Resources/ShutteredSchriftzug.svg
 
     EnvelopeView envelope;
     TempoCard tempoCard;

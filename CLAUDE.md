@@ -1,4 +1,4 @@
-Shuttered v1.4.4 · Build 40 · 2026-11-29 · CLAUDE.md
+Shuttered v1.4.5 · Build 41 · 2026-11-29 · CLAUDE.md
 
 # Shuttered
 
@@ -7,8 +7,8 @@ Kostenlos, darf weitergegeben werden. Verteilung über GitHub Releases. Ein Laie
 Gemeinsame Regeln: ..\CLAUDE.md
 
 ## Stand
-- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.4 · Build 40. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F6, F9, F10, F12, F13, F15 bis F17): zuerst lesen.
-- Build 40 ist lokal zu testen (App-Name, bunter Schriftzug SHUTTERED, Mauszeiger, glasige Tasten, Zoom wie RoutedMidi, Preset-Leiste bei schmalem Fenster).
+- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.5 · Build 41. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F9, F10, F12, F13, F15 bis F17): zuerst lesen.
+- Build 41 ist lokal zu testen (App-Name, neuer Schriftzug und Icon in Hypik, Mauszeiger, glasige Tasten, Zoom wie RoutedMidi, Preset-Leiste bei schmalem Fenster).
 
 ## Dateien
 - RoadMap.txt, Changelog.txt, ANLEITUNG.txt

@@ -1,4 +1,4 @@
-; Shuttered v1.4.4 · Build 40 · 2026-11-29
+; Shuttered v1.4.5 · Build 41 · 2026-11-29
 ; Installer fuer Shuttered (Inno Setup 6 oder 7)
 ; AppId bleibt gleich wie bei "Housi Shutter" / "Housi-Shuttered" -> alte Installation wird ersetzt
 #define AppName "Shuttered"

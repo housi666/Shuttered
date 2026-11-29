@@ -1,4 +1,4 @@
-Shuttered v1.4.4 · Build 40 · 2026-11-29 · Beta
+Shuttered v1.4.5 · Build 41 · 2026-11-29 · Beta
 
 FAHRPLAN
   [x] 1.3.0  Umbenennung zu Shuttered (Code, Installer, Anleitung, Changelog)
@@ -8,8 +8,9 @@ FAHRPLAN
   [x] 1.4.3  Zurück in die Phase Beta (Version und Funktionen bleiben), .gitignore für GitHub Desktop
   [x] Repo auf GitHub zu Shuttered umbenannt (Housi, 29.11.2026)
   [x] 1.4.4  HOUSI_GITHUB_REPO und alle Links auf housi666/Shuttered, GitHub-Verlauf zusammengeführt, README neu
+  [x] 1.4.5  Neuer Schriftzug SHUTTERED und Icon «SH» in der Schrift Hypik (bunt, Schriftzug als Vektor)
   [ ] Code mit GitHub Desktop hochladen: "Push origin" (siehe F17)
-  [ ] Build 40 mit build.bat bauen und lokal testen, Fehler melden
+  [ ] Build 41 mit build.bat bauen und lokal testen, Fehler melden
   [ ] Beta-Release auf GitHub (normales Release, nicht "Pre-release", sonst finden die Tester das Update nicht)
   [ ] Prerelease, danach Release
 
@@ -22,7 +23,7 @@ EIGENE EINTRÄGE
   - Zoom und Startgrösse beim Öffnen exakt wie in RoutedMidi (umgesetzt in 1.4.1, Test ausstehend)
 
   Optional
-  - Schrift "Over There" einbinden und daraus ein Logo erstellen
+  -
 
   Zukunft
   -
@@ -30,9 +31,7 @@ EIGENE EINTRÄGE
 OFFEN
   F1  Reaper öffnet sich bei Auswahl in der Installation: prüfen und sicherstellen (Wichtig)
   F2  App-Name Shuttered im Build testen
-  F3  Schriftzug SHUTTERED im Build prüfen. Gültig ist die bunte Version aus Build 36 (Farbverlauf Pink, Orange, Grün, Cyan, Violett). Altes Bild: LogoShutter_alt_SHUTTER.png (zum Löschen)
-
-  F6  Logo aus der Schrift "Over There" erstellen. Das Original ist in den Windows-Schriftarten installiert (für den Benutzer: %LOCALAPPDATA%\Microsoft\Windows\Fonts\Over There.ttf). Das Programm-Icon «SH» (Build 35) ist damit schon gemacht (Wenig Priorität)
+  F3  Schriftzug SHUTTERED und Icon «SH» (Hypik, bunt, ab 1.4.5) im Build prüfen: Schriftzug oben links auf dem Pult, Icon in Taskleiste, Startmenü und Reaper
   F9  Mauszeiger als Grundstein für andere Projekte ins Regelwerk (Projektvorlage) aufnehmen: erst nach dem Test von F7, dann als Vorschlag
   F10 Zoom 1.4.1/1.4.2 testen: Mausrad auf freier Fläche zoomt, über Reglern und Tempo-Drehrad dreht es den Wert (dort Ctrl + Mausrad), ein neues Fenster öffnet in der zuletzt benutzten Grösse (Plugin und App). Bei 1180 x 680 kein Rand mehr, Preset-Leiste lesbar (Deutsch und Englisch) (C)
   F12 Umlaute: In den Quelltext-Kommentaren, in build.bat und im Installer (.iss) stehen noch ae/oe/ue. Bewusst nicht geändert (Zeichensatz-Risiko bei Batch und Compiler), nur bei Bedarf und nach Test (C)
@@ -40,12 +39,12 @@ OFFEN
       - Ordner "loeschen" mit ZU_LOESCHEN.txt (Zwischenordner, Liste steht jetzt hier)
       - Housi-Shuttered_entfernen.bat (ersetzt durch Shuttered_entfernen.bat)
       - build_log.txt (altes Bau-Protokoll vom 22.11.)
-      - Resources\LogoShutter_alt_SHUTTER.png (siehe F3)
+      - Resources\LogoShutter_alt_SHUTTER.png und Resources\LogoShutter.png (alte Schriftzüge, seit 1.4.5 nicht mehr verwendet)
       - Releases\Release-Notes-1.4.0.md (ersetzt durch Release-Notes-v1.4.0.md)
       - "Shutter Audio-Plugin auf Leiterplatte.png" (2 MB, nirgends verwendet, nur falls nicht mehr gebraucht)
       - Nicht im Programm verwendet, nur falls nicht als Vorlage gebraucht: Resources\LogoShutterOrnament.png,
-        Resources\Housi Logo Schwarz.svg, Resources\Housi Logo Weiss.svg. Behalten: Resources\icon_SH.svg (Vorlage für das Icon)
-  F15 "fertig" und installer\Output enthalten noch Build 34. Builds 35 bis 38 wurden nur zum Prüfen kompiliert, nie mit build.bat gebaut. Für den Test build.bat ausführen (C)
+        Resources\Housi Logo Schwarz.svg, Resources\Housi Logo Weiss.svg. Resources\icon_SH.svg (Vorlage des alten Icons in Over There, ersetzt durch Resources\ShutteredIcon_SH.svg)
+  F15 "fertig" und installer\Output enthalten noch Build 34. Builds 35 bis 41 wurden nur zum Prüfen kompiliert, nie mit build.bat gebaut. Für den Test build.bat ausführen (C)
   F16 .github\workflows\build.yml: baut bei jedem Push auf GitHub (Installer als Artefakt "HousiShutter-Setup"). Keine Kopfzeile. Klären, ob noch gebraucht. Läuft ab dem ersten Hochladen mit GitHub Desktop bei jedem Push (C)
   F17 GitHub Desktop: Repo umbenannt, Remote origin = https://github.com/housi666/Shuttered.git eingetragen, der alte GitHub-Verlauf
       (nur README) ist zusammengeführt, die 10 Tags bleiben. Offen, von Housi: in GitHub Desktop "Push origin" klicken (C)
@@ -58,6 +57,7 @@ ERLEDIGT
   Gross
   - F4 Zoom nach Regelwerk (1.4.0, Build 32)
   Mittel
+  - F3/F6 Neuer Schriftzug und Icon in der Schrift Hypik statt Over There (Quelle Claude Plugins\Logos), Icon neu erzeugt (1.4.5, Build 41, 29.11.2026, Test ausstehend)
   - F11 Pult füllt bei 1180 x 680 die ganze Höhe: Mindestbreite 1180, Preset-Leiste wird bei schmalem Fenster stufenweise enger (1.4.2, Build 38, 28.11.2026, Test ausstehend)
   - Zoom und Startgrösse exakt wie RoutedMidi (1.4.1, Build 37, 28.11.2026, Test ausstehend)
   - F7 Mauszeiger im Einstellungsmenü korrigiert (1.4.0, Test ausstehend)
