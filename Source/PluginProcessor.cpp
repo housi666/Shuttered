@@ -1,4 +1,4 @@
-// Shuttered v1.4.5 · Build 41 · 2026-11-29
+// Shuttered v1.4.6 · Build 42 · 2026-12-25
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "Lang.h"

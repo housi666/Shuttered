@@ -1,4 +1,4 @@
-Shuttered v1.4.5 · Build 41 · 2026-11-29 · Beta
+Shuttered v1.4.6 · Build 42 · 2026-12-25 · Beta
 
 FAHRPLAN
   [x] 1.3.0  Umbenennung zu Shuttered (Code, Installer, Anleitung, Changelog)
@@ -9,8 +9,10 @@ FAHRPLAN
   [x] Repo auf GitHub zu Shuttered umbenannt (Housi, 29.11.2026)
   [x] 1.4.4  HOUSI_GITHUB_REPO und alle Links auf housi666/Shuttered, GitHub-Verlauf zusammengeführt, README neu
   [x] 1.4.5  Neuer Schriftzug SHUTTERED und Icon «SH» in der Schrift Hypik (bunt, Schriftzug als Vektor)
-  [ ] Code mit GitHub Desktop hochladen: "Push origin" (siehe F17)
-  [ ] Build 41 mit build.bat bauen und lokal testen, Fehler melden
+  [x] Code 1.4.5 auf GitHub hochgeladen, Release v1.4.5 (Housi, 29.11.2026)
+  [x] 1.4.6  Automatische Update-Suche standardmässig aus (Regelwerk P29)
+  [ ] Code 1.4.6 mit GitHub Desktop hochladen: "Push origin"
+  [ ] Build 42 mit build.bat bauen und lokal testen, Fehler melden
   [ ] Beta-Release auf GitHub (normales Release, nicht "Pre-release", sonst finden die Tester das Update nicht)
   [ ] Prerelease, danach Release
 
@@ -63,6 +65,7 @@ ERLEDIGT
   - F7 Mauszeiger im Einstellungsmenü korrigiert (1.4.0, Test ausstehend)
   - F5/F8 Tasten glasig mit Glanz-Animation, Klick-Animation (1.4.0, Test ausstehend)
   Klein
+  - Automatische Update-Suche beim Start standardmässig aus, nach Regelwerk P29 (1.4.6, Build 42, 25.12.2026). Eigene Einstellung bleibt erhalten. (C) Regelwerk E15 korrigiert und X22 (Zoom-Abweichung) ergänzt (25.12.2026)
   - Phase zurück auf Beta, Willkommens-Hinweis «fertige Version» nur noch in der Phase Release (1.4.3, Build 39, 29.11.2026)
   - .gitignore angelegt, erster Git-Commit bereinigt (1.4.3, 29.11.2026)
   - F14 Releases\Release-Notes-v1.4.2.md erstellt (enthält 1.4.2, 1.4.1 und 1.4.0, falls 1.4.0 nie hochgeladen wurde) (29.11.2026)
