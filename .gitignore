@@ -1,4 +1,4 @@
-# Shuttered v1.4.5 · Build 41 · 2026-11-29 · .gitignore
+# Shuttered v1.4.6 · Build 42 · 2026-12-25 · .gitignore
 # Was nicht ins Git-Repository gehört (wird von build.bat jedes Mal neu erzeugt oder ist nur lokal)
 
 # Build-Ordner von CMake (über 1 GB, enthält auch die JUCE-Quellen)

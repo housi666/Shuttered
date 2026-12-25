@@ -1,4 +1,4 @@
-Shuttered v1.4.5 · Build 41 · 2026-11-29
+Shuttered v1.4.6 · Build 42 · 2026-12-25
 
 SHUTTERED - VST3-Plugin + Standalone-App
 =======================================
@@ -116,8 +116,8 @@ EINSTELLUNGEN (Gabelschlüssel oben rechts):
  F11 = Vollbild an/aus, Esc = zurück in den Fenstermodus (nur Standalone).
 
 UPDATES (GitHub Releases):
- Die App sucht beim Start automatisch nach einer neuen Version (höchstens alle
- 12 Stunden, abschaltbar unter Einstellungen > Updates) - oder dort mit
+ Unter Einstellungen > Updates lässt sich die automatische Suche beim Start
+ einschalten (Standard: aus, höchstens alle 12 Stunden) - oder dort mit
  "Jetzt nach Updates suchen". Gibt es eine neuere Version, erscheint ein Hinweis
  mit dem Changelog. "Jetzt installieren" lädt den Installer direkt in der App
  bzw. im Plugin herunter (Ladefenster mit Fortschritt, abbrechbar), danach wird
@@ -295,6 +295,11 @@ NEU IN 1.2.0
 NEU IN 1.2.1
 ------------
  - Test-Update (Update-Hinweis, Ladefenster, Installation).
+
+NEU IN 1.4.6
+------------
+ - Automatische Update-Suche beim Start ist standardmässig aus (Regelwerk P29).
+   Einschalten unter Einstellungen > Updates. Wer sie schon selbst eingestellt hat, behält seine Wahl.
 
 NEU IN 1.4.5
 ------------

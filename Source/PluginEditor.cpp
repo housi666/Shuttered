@@ -1,4 +1,4 @@
-// Shuttered v1.4.5 · Build 41 · 2026-11-29
+// Shuttered v1.4.6 · Build 42 · 2026-12-25
 #include "PluginEditor.h"
 #include "Version.h"
 
@@ -671,7 +671,7 @@ void SettingsPanel::refresh()
     winWindow.setEnabled (standalone);
 
     audioRelease.setEnabled (isMuted ? isMuted() : false);
-    updAuto.setToggleState (isAutoUpdate ? isAutoUpdate() : true, dontSendNotification);
+    updAuto.setToggleState (isAutoUpdate ? isAutoUpdate() : false, dontSendNotification);
     const auto cm = CursorTheme::mode();
     curHand.setToggleState  (cm == CursorTheme::Hand,      dontSendNotification);
     curCross.setToggleState (cm == CursorTheme::Crosshair, dontSendNotification);
@@ -1350,9 +1350,9 @@ namespace
                   "Wrench",
                   "The wrench at the top right opens the settings: appearance (light, dark, auto), language, window, mouse cursor, audio, updates and reset." },
                 { "Updates",
-                  "Unter Einstellungen > Updates nach neuen Versionen suchen. Beim Start sucht Shuttered automatisch (h\xc3\xb6" "chstens alle 12 Stunden, abschaltbar). Gibt es eine neue Version, erscheint ein Hinweis mit dem Changelog. Mit \xc2\xabJetzt installieren\xc2\xbb wird das Update mit Ladebalken heruntergeladen; danach best\xc3\xa4tigst du die Installation. Eine Version kann man \xc3\xbc" "berspringen.",
+                  "Unter Einstellungen > Updates nach neuen Versionen suchen. Wer will, schaltet dort die automatische Suche beim Start ein (Standard: aus, h\xc3\xb6" "chstens alle 12 Stunden). Gibt es eine neue Version, erscheint ein Hinweis mit dem Changelog. Mit \xc2\xabJetzt installieren\xc2\xbb wird das Update mit Ladebalken heruntergeladen; danach best\xc3\xa4tigst du die Installation. Eine Version kann man \xc3\xbc" "berspringen.",
                   "Updates",
-                  "Check for new versions under Settings > Updates. On start Shuttered checks automatically (at most every 12 hours, can be switched off). If there is a new version, a notice with the changelog appears. \"Install now\" downloads the update with a progress bar; then you confirm the installation. A version can be skipped." },
+                  "Check for new versions under Settings > Updates. If you like, switch on the automatic check on start there (default: off, at most every 12 hours). If there is a new version, a notice with the changelog appears. \"Install now\" downloads the update with a progress bar; then you confirm the installation. A version can be skipped." },
                 { "Standardwerte",
                   "Auf Standardwerte zur\xc3\xbc" "cksetzen stellt Darstellung, Sprache, Zoom, Fenster und das Init-Preset wieder her, schaltet MUTE und SYNC KNOBS aus \xe2\x80\x93 mit Nachfrage.",
                   "Defaults",
@@ -2136,7 +2136,7 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
         settings.refresh();
     };
     settings.isMuted = [this] { return proc.safetyMute.load(); };
-    settings.isAutoUpdate = [] { PropertiesFile f (settingsOptions()); return f.getBoolValue ("autoUpdate", true); };
+    settings.isAutoUpdate = [] { PropertiesFile f (settingsOptions()); return f.getBoolValue ("autoUpdate", false); };
     settings.onAutoUpdate = [] (bool on) { setSetting ("autoUpdate", on); };
     settings.onCheckUpdates = [this] { checkForUpdates (true); };
     settings.onSupport = [this] { tips.openSupport(); };
@@ -2350,7 +2350,7 @@ void MainPanel::runStartupSequence()
         PropertiesFile f (settingsOptions());
         const auto last = f.getValue ("lastUpdateCheck", "0").getLargeIntValue();
         const auto now  = Time::currentTimeMillis();
-        if (f.getBoolValue ("autoUpdate", true) && now - last > (int64) 12 * 60 * 60 * 1000)
+        if (f.getBoolValue ("autoUpdate", false) && now - last > (int64) 12 * 60 * 60 * 1000)
             checkForUpdates (false);
     }
 
@@ -2686,6 +2686,8 @@ void MainPanel::showRelease (std::function<void()> then)
 void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
 {
     const auto text = Lang::t (
+        "1.4.6 (Beta)\n"
+        "  \xe2\x80\xa2  Automatische Update-Suche beim Start ist jetzt standardm\xc3\xa4" "ssig aus (einschalten unter Einstellungen > Updates)\n\n"
         "1.4.5 (Beta)\n"
         "  \xe2\x80\xa2  Neuer Schriftzug SHUTTERED und neues Icon \xc2\xabSH\xc2\xbb, bunt und bei jedem Zoom scharf\n\n"
         "1.4.4 (Beta)\n"
@@ -2817,6 +2819,8 @@ void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
         "0.1.1\n"
         "  \xe2\x80\xa2  Mischpult-Optik mit LED-Drehkn\xc3\xb6" "pfen, Presets, ziehbare Anzeige\n"
         "  \xe2\x80\xa2  Sync in Notenwerten, BPM-Anzeige, Invert, automatische Versionsnummer",
+        "1.4.6 (Beta)\n"
+        "  \xe2\x80\xa2  Automatic update check on start is now off by default (switch on under Settings > Updates)\n\n"
         "1.4.5 (Beta)\n"
         "  \xe2\x80\xa2  New SHUTTERED lettering and new \"SH\" icon, colourful and sharp at every zoom\n\n"
         "1.4.4 (Beta)\n"

@@ -1,4 +1,4 @@
-Shuttered v1.4.5 · Build 41 · 2026-11-29
+Shuttered v1.4.6 · Build 42 · 2026-12-25
 
 SHUTTERED – CHANGELOG
 Neueste Version zuerst. Zeiten = Schweizer Zeit
@@ -7,6 +7,10 @@ Hinweis: Build-Nummern werden ab v1.3.0 fortlaufend gezählt (Build 31 = 31. Ver
 Frühere Builds hatten Zeitstempel; unbekannte Angaben stehen als "-".
 
 ** BETA **
+v1.4.6 · Build 42 · 25.12.2026 09:41
+- Automatische Update-Suche beim Start ist jetzt standardmässig aus (Regelwerk P29), einschalten unter Einstellungen > Updates
+- Wer die Suche schon selbst ein- oder ausgeschaltet hat, behält seine Wahl
+
 v1.4.5 · Build 41 · 29.11.2026 13:58
 - Neuer Schriftzug SHUTTERED und neues Icon «SH» in der Schrift Hypik, bunt (Pink, Orange, Grün, Cyan, Violett)
 - Der Schriftzug ist jetzt ein Vektor und bleibt bei jedem Zoom scharf
@@ -126,6 +130,10 @@ v0.12.1 · Build - · -
 - SYNC KNOBS pro Modus getrennt gespeichert (mit und ohne Sync)
 
 ** BETA **
+v1.4.6 · Build 42 · 25.12.2026 09:41
+- Automatische Update-Suche beim Start ist jetzt standardmässig aus (Regelwerk P29), einschalten unter Einstellungen > Updates
+- Wer die Suche schon selbst ein- oder ausgeschaltet hat, behält seine Wahl
+
 v0.12.0 · Build - · -
 - Housi Shutter ist jetzt Beta (statt Pre-Alpha)
 - SYNC KNOBS koppelt auch LÄNGE (ohne Sync) – jeweils das aktive Reglerpaar
