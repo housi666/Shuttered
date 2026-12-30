@@ -1,4 +1,4 @@
-Shuttered v1.4.10 · Build 46 · 2026-12-30
+Shuttered v1.4.11 · Build 47 · 2026-12-30
 
 SHUTTERED – CHANGELOG
 Neueste Version zuerst. Zeiten = Schweizer Zeit
@@ -7,6 +7,9 @@ Hinweis: Build-Nummern werden ab v1.3.0 fortlaufend gezählt (Build 31 = 31. Ver
 Frühere Builds hatten Zeitstempel; unbekannte Angaben stehen als "-".
 
 ** BETA **
+v1.4.11 · Build 47 · 30.12.2026 17:55
+- Besser: Rechtstexte und README nennen die Logo-Schrift Hypik von Matt Cole Wilson im einheitlichen Wortlaut (Rules P59)
+
 v1.4.10 · Build 46 · 30.12.2026 16:11
 - Neu: Installer fragt am Schluss, wie es weitergeht: Schliessen, DAW öffnen (Reaper) oder Standalone öffnen
 - Besser: Installer fragt nicht mehr nach dem Entfernen alter Versionen, er räumt still auf. Die Reaper-Plugin-Liste setzt er nur noch zurück, wenn eine Version unter altem Namen gefunden wurde
@@ -149,6 +152,9 @@ v0.12.1 · Build - · -
 - SYNC KNOBS pro Modus getrennt gespeichert (mit und ohne Sync)
 
 ** BETA **
+v1.4.11 · Build 47 · 30.12.2026 17:55
+- Besser: Rechtstexte und README nennen die Logo-Schrift Hypik von Matt Cole Wilson im einheitlichen Wortlaut (Rules P59)
+
 v1.4.10 · Build 46 · 30.12.2026 16:11
 - Neu: Installer fragt am Schluss, wie es weitergeht: Schliessen, DAW öffnen (Reaper) oder Standalone öffnen
 - Besser: Installer fragt nicht mehr nach dem Entfernen alter Versionen, er räumt still auf. Die Reaper-Plugin-Liste setzt er nur noch zurück, wenn eine Version unter altem Namen gefunden wurde

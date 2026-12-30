@@ -1,4 +1,4 @@
-// Shuttered v1.4.10 · Build 46 · 2026-12-30
+// Shuttered v1.4.11 · Build 47 · 2026-12-30
 #pragma once
 
 #include <juce_data_structures/juce_data_structures.h>

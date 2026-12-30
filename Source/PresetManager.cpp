@@ -1,4 +1,4 @@
-// Shuttered v1.4.10 · Build 46 · 2026-12-30
+// Shuttered v1.4.11 · Build 47 · 2026-12-30
 #include "PresetManager.h"
 #include "Lang.h"
 #include <cmath>

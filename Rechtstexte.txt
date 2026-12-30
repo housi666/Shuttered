@@ -1,4 +1,4 @@
-Shuttered v1.4.10 · Build 46 · 2026-12-30 · Rechtstexte im Programm, Deutsch (UTF-8, wird beim Build eingebettet)
+Shuttered v1.4.11 · Build 47 · 2026-12-30 · Rechtstexte im Programm, Deutsch (UTF-8, wird beim Build eingebettet)
 // ENTWURF von Claude, kein Rechtsrat. Housi prüft den Text.
 // Aufbau: "# " = Teil, "## " = Abschnitt. Diese Zeilen mit // und die erste Zeile erscheinen nicht im Programm.
 // Englische Fassung: Rechtstexte_EN.txt (bei Änderungen beide anpassen).
@@ -41,4 +41,8 @@ Shuttered wurde mit dem Framework JUCE (juce.com) gebaut. Es gelten die Lizenzbe
 Das Plugin nutzt das VST3 SDK von Steinberg.
 
 ## Schriften
-Inter (The Inter Project Authors) steht unter der SIL Open Font License 1.1. Schriftzug und Icon verwenden Formen der Schrift Hypik von Matt Cole Wilson (mattcolewilson.com/resources), frei für private und kommerzielle Nutzung.
+Inter (The Inter Project Authors) steht unter der SIL Open Font License 1.1.
+
+## Logo-Schrift
+Logo-Schrift: Hypik von Matt Cole Wilson, https://mattcolewilson.com/resources
+Schriftzug und Icon verwenden Formen dieser Schrift. Sie ist frei für private und kommerzielle Nutzung.

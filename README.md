@@ -1,4 +1,4 @@
-<!-- Shuttered v1.4.10 · Build 46 · 2026-12-30 -->
+<!-- Shuttered v1.4.11 · Build 47 · 2026-12-30 -->
 # Shuttered
 
 Rhythmisches Gate (Shutter) als VST3-Plugin und Standalone-App für Windows, gemacht für Reaper.
@@ -13,5 +13,9 @@ Windows, Visual Studio, CMake und Inno Setup. `build.bat` baut App, Plugin und I
 
 ## Support
 Instagram und TikTok: @housi_666
+
+## Schriften
+Logo-Schrift: Hypik von Matt Cole Wilson, https://mattcolewilson.com/resources
+Oberfläche: Inter (The Inter Project Authors), SIL Open Font License 1.1
 
 Made by Housi · Coded with Claude
