@@ -1,4 +1,4 @@
-// Shuttered v1.4.9 · Build 45 · 2026-12-30
+// Shuttered v1.4.10 · Build 46 · 2026-12-30
 #include "PluginEditor.h"
 #include "Version.h"
 
@@ -2727,6 +2727,9 @@ void MainPanel::showRelease (std::function<void()> then)
 void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
 {
     const auto text = Lang::t (
+        "1.4.10 (Beta)\n"
+        "  \xe2\x80\xa2  Neu: Installer fragt am Schluss: Schliessen, DAW \xc3\xb6" "ffnen oder Standalone \xc3\xb6" "ffnen\n"
+        "  \xe2\x80\xa2  Besser: Installer entfernt alte Versionen ohne Nachfrage\n\n"
         "1.4.9 (Beta)\n"
         "  \xe2\x80\xa2  Neu: Rechtstexte (Nutzungsbedingungen, Datenschutz, Lizenzen) unter TIPPS > Rechtstexte\n"
         "  \xe2\x80\xa2  Neu: Abzeichen unter dem Schriftzug zeigt die Phase (Beta)\n"
@@ -2869,6 +2872,9 @@ void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
         "0.1.1\n"
         "  \xe2\x80\xa2  Mischpult-Optik mit LED-Drehkn\xc3\xb6" "pfen, Presets, ziehbare Anzeige\n"
         "  \xe2\x80\xa2  Sync in Notenwerten, BPM-Anzeige, Invert, automatische Versionsnummer",
+        "1.4.10 (Beta)\n"
+        "  \xe2\x80\xa2  New: installer asks at the end: close, open DAW or open standalone\n"
+        "  \xe2\x80\xa2  Improved: installer removes old versions without asking\n\n"
         "1.4.9 (Beta)\n"
         "  \xe2\x80\xa2  New: legal texts (terms of use, privacy, licences) under TIPS > Legal\n"
         "  \xe2\x80\xa2  New: badge below the lettering shows the phase (beta)\n"

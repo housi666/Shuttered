@@ -1,4 +1,4 @@
-Shuttered v1.4.9 · Build 45 · 2026-12-30
+Shuttered v1.4.10 · Build 46 · 2026-12-30
 
 SHUTTERED - VST3-Plugin + Standalone-App
 =======================================
@@ -137,12 +137,11 @@ UPDATES (GitHub Releases):
  Wichtig: Der Tag muss wie die Version heissen (v + Versionsnummer).
 
 ALTE VERSIONEN ENTFERNEN (auch "Housi Shutter" und "Housi-Shuttered"):
- Der Installer räumt automatisch auf (Option "Alte Versionen
- entfernen", standardmässig an):
+ Der Installer räumt automatisch auf, seit 1.4.10 ohne Nachfrage:
   - die alte JSFX-Version "Housi Shutter" in %APPDATA%\REAPER\Effects (auch Unterordner)
   - doppelte / alte Plugin-Kopien in den üblichen VST3-Ordnern
   - das alte Plugin wird vor dem Kopieren immer komplett gelöscht
-  - optional: Reaper-Plugin-Liste zurücksetzen (Reaper liest beim Start neu ein)
+  - Reaper-Plugin-Liste zurücksetzen, nur wenn eine Version unter altem Namen gefunden wurde
  Reaper muss dafür geschlossen sein - der Installer fragt nach.
  Auf dem eigenen Rechner macht install_vst3.bat dasselbe.
  Danach gibt es in Reaper nur noch "VST3: Shuttered".
@@ -295,6 +294,12 @@ NEU IN 1.2.0
 NEU IN 1.2.1
 ------------
  - Test-Update (Update-Hinweis, Ladefenster, Installation).
+
+NEU IN 1.4.10
+-------------
+ - Installer, letztes Fenster: Schliessen, DAW öffnen (Reaper) oder Standalone öffnen. Reaper erscheint nur,
+   wenn es gefunden wird und das Plugin installiert wurde, Standalone nur, wenn die App installiert wurde.
+ - Installer räumt alte Versionen ohne Nachfrage auf.
 
 NEU IN 1.4.9
 ------------

@@ -1,4 +1,4 @@
-; Shuttered v1.4.9 · Build 45 · 2026-12-30
+﻿; Shuttered v1.4.10 · Build 46 · 2026-12-30
 ; Installer fuer Shuttered (Inno Setup 6 oder 7)
 ; AppId bleibt gleich wie bei "Housi Shutter" / "Housi-Shuttered" -> alte Installation wird ersetzt
 #define AppName "Shuttered"
@@ -60,19 +60,19 @@ Name: "app"; Description: "Standalone-App"; Types: full custom
 Name: "vst3"; Description: "VST3-Plugin (Reaper, Ableton, Cubase, ...)"; Types: full custom
 
 [CustomMessages]
-german.CleanupGroup=Alte Versionen entfernen:
-english.CleanupGroup=Remove old versions:
-german.CleanupOld=Alte Versionen entfernen (Housi Shutter, Housi-Shuttered, alte JSFX-Version, doppelte Plugins) - empfohlen
-english.CleanupOld=Remove old versions (Housi Shutter, Housi-Shuttered, old JSFX version, duplicate plugins) - recommended
-german.CleanupCache=Reaper-Plugin-Liste zuruecksetzen (Reaper sucht beim naechsten Start alle Plugins neu) - empfohlen
-english.CleanupCache=Reset the Reaper plugin list (Reaper rescans all plugins on next start) - recommended
-german.ReaperRunning=Reaper ist noch geoeffnet.%n%nBitte Reaper zuerst schliessen und dann auf "Wiederholen" klicken.
+german.ReaperRunning=Reaper ist noch geöffnet.%n%nBitte Reaper zuerst schliessen und dann auf "Wiederholen" klicken.
 english.ReaperRunning=Reaper is still running.%n%nPlease close Reaper first, then click "Retry".
+german.FinishAsk=Wie weiter?
+english.FinishAsk=What next?
+german.FinishClose=Schliessen
+english.FinishClose=Close
+german.FinishDaw=DAW öffnen (Reaper)
+english.FinishDaw=Open DAW (Reaper)
+german.FinishApp=Standalone öffnen (Shuttered)
+english.FinishApp=Open standalone (Shuttered)
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Components: app
-Name: "cleanup"; Description: "{cm:CleanupOld}"; GroupDescription: "{cm:CleanupGroup}"
-Name: "resetcache"; Description: "{cm:CleanupCache}"; GroupDescription: "{cm:CleanupGroup}"
 
 [InstallDelete]
 ; Altes Plugin immer komplett entfernen, bevor das neue kopiert wird (keine alten Reste)
@@ -94,31 +94,31 @@ Type: files; Name: "{commondesktop}\{#OldName2}.lnk"
 Type: files; Name: "{userdesktop}\{#OldName}.lnk"
 Type: files; Name: "{userdesktop}\{#OldName2}.lnk"
 ; Doppelte / alte Plugin-Kopien an anderen ueblichen Orten
-Type: filesandordirs; Name: "{commoncf64}\VST3\HousiShutter.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commoncf32}\VST3\{#AppName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commoncf32}\VST3\{#OldName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commoncf32}\VST3\{#OldName2}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commoncf32}\VST3\HousiShutter.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\{#AppName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\{#OldName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\{#OldName2}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\HousiShutter.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\VST3\{#AppName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\VST3\{#OldName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\VST3\{#OldName2}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\VSTPlugins\{#AppName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\VSTPlugins\{#OldName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\VSTPlugins\{#OldName2}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\Steinberg\VSTPlugins\{#AppName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\Steinberg\VSTPlugins\{#OldName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{commonpf64}\Steinberg\VSTPlugins\{#OldName2}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{userappdata}\REAPER\UserPlugins\{#AppName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{userappdata}\REAPER\UserPlugins\{#OldName}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{userappdata}\REAPER\UserPlugins\{#OldName2}.vst3"; Tasks: cleanup
-Type: filesandordirs; Name: "{userappdata}\REAPER\UserPlugins\HousiShutter.vst3"; Tasks: cleanup
-; Reaper-Plugin-Liste (wird von Reaper automatisch neu erstellt)
-Type: files; Name: "{userappdata}\REAPER\reaper-vstplugins64.ini"; Tasks: resetcache
-Type: files; Name: "{userappdata}\REAPER\reaper-vstplugins.ini"; Tasks: resetcache
+Type: filesandordirs; Name: "{commoncf64}\VST3\HousiShutter.vst3"
+Type: filesandordirs; Name: "{commoncf32}\VST3\{#AppName}.vst3"
+Type: filesandordirs; Name: "{commoncf32}\VST3\{#OldName}.vst3"
+Type: filesandordirs; Name: "{commoncf32}\VST3\{#OldName2}.vst3"
+Type: filesandordirs; Name: "{commoncf32}\VST3\HousiShutter.vst3"
+Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\{#AppName}.vst3"
+Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\{#OldName}.vst3"
+Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\{#OldName2}.vst3"
+Type: filesandordirs; Name: "{localappdata}\Programs\Common\VST3\HousiShutter.vst3"
+Type: filesandordirs; Name: "{commonpf64}\VST3\{#AppName}.vst3"
+Type: filesandordirs; Name: "{commonpf64}\VST3\{#OldName}.vst3"
+Type: filesandordirs; Name: "{commonpf64}\VST3\{#OldName2}.vst3"
+Type: filesandordirs; Name: "{commonpf64}\VSTPlugins\{#AppName}.vst3"
+Type: filesandordirs; Name: "{commonpf64}\VSTPlugins\{#OldName}.vst3"
+Type: filesandordirs; Name: "{commonpf64}\VSTPlugins\{#OldName2}.vst3"
+Type: filesandordirs; Name: "{commonpf64}\Steinberg\VSTPlugins\{#AppName}.vst3"
+Type: filesandordirs; Name: "{commonpf64}\Steinberg\VSTPlugins\{#OldName}.vst3"
+Type: filesandordirs; Name: "{commonpf64}\Steinberg\VSTPlugins\{#OldName2}.vst3"
+Type: filesandordirs; Name: "{userappdata}\REAPER\UserPlugins\{#AppName}.vst3"
+Type: filesandordirs; Name: "{userappdata}\REAPER\UserPlugins\{#OldName}.vst3"
+Type: filesandordirs; Name: "{userappdata}\REAPER\UserPlugins\{#OldName2}.vst3"
+Type: filesandordirs; Name: "{userappdata}\REAPER\UserPlugins\HousiShutter.vst3"
+; Reaper-Plugin-Liste nur zurücksetzen, wenn eine alte Version unter altem Namen gefunden wurde (Reaper erstellt sie neu)
+Type: files; Name: "{userappdata}\REAPER\reaper-vstplugins64.ini"; Check: OldVersionFound
+Type: files; Name: "{userappdata}\REAPER\reaper-vstplugins.ini"; Check: OldVersionFound
 
 [Files]
 Source: "{#Build}\Standalone\{#AppName}.exe"; DestDir: "{app}"; Components: app; Flags: ignoreversion
@@ -139,10 +139,12 @@ Type: files; Name: "{userappdata}\REAPER\reaper-vstplugins64.ini"
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppName}.exe"; Components: app
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppName}.exe"; Tasks: desktopicon
 
-[Run]
-Filename: "{app}\{#AppName}.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent; Components: app
-
 [Code]
+var
+  HadOldVersion: Boolean;
+  FinishAskLabel: TNewStaticText;
+  CloseRadio, DawRadio, AppRadio: TNewRadioButton;
+
 // ---------------------------------------------------------------------------
 // Alte JSFX-Version ("Housi Shutter.jsfx") im Reaper-Effects-Ordner suchen
 // (auch in Unterordnern) und loeschen.
@@ -187,6 +189,20 @@ begin
   end;
 end;
 
+// Liegt noch etwas unter dem alten Namen? (vor dem Entfernen geprüft, steuert das Zurücksetzen der Reaper-Plugin-Liste)
+function DetectOldVersion(): Boolean;
+begin
+  Result := DirExists(ExpandConstant('{commoncf64}\VST3\{#OldName}.vst3')) or FileExists(ExpandConstant('{commoncf64}\VST3\{#OldName}.vst3'))
+         or DirExists(ExpandConstant('{commoncf64}\VST3\{#OldName2}.vst3')) or FileExists(ExpandConstant('{commoncf64}\VST3\{#OldName2}.vst3'))
+         or DirExists(ExpandConstant('{commoncf64}\VST3\HousiShutter.vst3'))
+         or DirExists(ExpandConstant('{autopf}\{#OldName}')) or DirExists(ExpandConstant('{autopf}\{#OldName2}'));
+end;
+
+function OldVersionFound(): Boolean;
+begin
+  Result := HadOldVersion;
+end;
+
 procedure RemoveOldVersions();
 begin
   DeleteOldJsfx(ExpandConstant('{userappdata}\REAPER\Effects'));
@@ -209,8 +225,97 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if (CurStep = ssInstall) and WizardIsTaskSelected('cleanup') then
+  // Alte Versionen (vor 1.3.0, JSFX) immer still entfernen, ohne Nachfrage
+  if CurStep = ssInstall then
+  begin
+    HadOldVersion := DetectOldVersion();
     RemoveOldVersions();
+  end;
+end;
+
+// ---------------------------------------------------------------------------
+// Abschlussfenster: Schliessen, DAW öffnen oder Standalone öffnen
+function FindReaper(): String;
+var
+  Dir: String;
+begin
+  Result := '';
+  if (RegQueryStringValue(HKLM64, 'SOFTWARE\REAPER', '', Dir) or RegQueryStringValue(HKCU, 'SOFTWARE\REAPER', '', Dir))
+     and FileExists(AddBackslash(Dir) + 'reaper.exe') then
+    Result := AddBackslash(Dir) + 'reaper.exe'
+  else if FileExists(ExpandConstant('{commonpf64}\REAPER (x64)\reaper.exe')) then
+    Result := ExpandConstant('{commonpf64}\REAPER (x64)\reaper.exe')
+  else if FileExists(ExpandConstant('{commonpf64}\REAPER\reaper.exe')) then
+    Result := ExpandConstant('{commonpf64}\REAPER\reaper.exe');
+end;
+
+function AddFinishRadio(const Text: String): TNewRadioButton;
+begin
+  Result := TNewRadioButton.Create(WizardForm);
+  Result.Parent := WizardForm.FinishedPage;
+  Result.Caption := Text;
+  Result.Visible := False;
+end;
+
+procedure InitializeWizard();
+begin
+  FinishAskLabel := TNewStaticText.Create(WizardForm);
+  FinishAskLabel.Parent := WizardForm.FinishedPage;
+  FinishAskLabel.Caption := ExpandConstant('{cm:FinishAsk}');
+  FinishAskLabel.Visible := False;
+  CloseRadio := AddFinishRadio(ExpandConstant('{cm:FinishClose}'));
+  DawRadio   := AddFinishRadio(ExpandConstant('{cm:FinishDaw}'));
+  AppRadio   := AddFinishRadio(ExpandConstant('{cm:FinishApp}'));
+  CloseRadio.Checked := True;
+end;
+
+procedure PlaceFinishRadio(Radio: TNewRadioButton; var Y: Integer);
+begin
+  Radio.SetBounds(WizardForm.FinishedLabel.Left, Y, WizardForm.FinishedLabel.Width, ScaleY(20));
+  Radio.Visible := True;
+  Y := Y + ScaleY(24);
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  Y: Integer;
+begin
+  // Verlangt Windows einen Neustart, zeigt Inno dort die eigene Auswahl
+  if (CurPageID <> wpFinished) or WizardForm.YesRadio.Visible then
+    Exit;
+
+  Y := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height + ScaleY(12);
+  FinishAskLabel.Left := WizardForm.FinishedLabel.Left;
+  FinishAskLabel.Top := Y;
+  FinishAskLabel.Visible := True;
+  Y := Y + ScaleY(22);
+
+  PlaceFinishRadio(CloseRadio, Y);
+  if WizardIsComponentSelected('vst3') and (FindReaper() <> '') then
+    PlaceFinishRadio(DawRadio, Y);
+  if WizardIsComponentSelected('app') then
+    PlaceFinishRadio(AppRadio, Y);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Target: String;
+  ErrorCode: Integer;
+begin
+  Result := True;
+  if CurPageID <> wpFinished then
+    Exit;
+
+  Target := '';
+  if DawRadio.Visible and DawRadio.Checked then
+    Target := FindReaper()
+  else if AppRadio.Visible and AppRadio.Checked then
+    Target := ExpandConstant('{app}\{#AppName}.exe');
+
+  // Als normaler Benutzer starten, nicht mit den Administratorrechten des Installers
+  if Target <> '' then
+    if not ExecAsOriginalUser(Target, '', ExtractFileDir(Target), SW_SHOWNORMAL, ewNoWait, ErrorCode) then
+      MsgBox(SysErrorMessage(ErrorCode), mbError, MB_OK);
 end;
 
 // Deinstallieren: Reaper muss ebenfalls geschlossen sein

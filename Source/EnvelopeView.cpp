@@ -1,4 +1,4 @@
-// Shuttered v1.4.9 · Build 45 · 2026-12-30
+// Shuttered v1.4.10 · Build 46 · 2026-12-30
 #include "EnvelopeView.h"
 #include "ConsoleLookAndFeel.h"
 #include "Lang.h"
