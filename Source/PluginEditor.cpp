@@ -1,4 +1,4 @@
-// Shuttered v1.4.11 · Build 47 · 2026-12-30
+// Shuttered v1.4.12 · Build 48 · 2026-12-30
 #include "PluginEditor.h"
 #include "Version.h"
 
@@ -31,6 +31,20 @@ namespace
 
     PropertiesFile::Options settingsOptions() { return Lang::settingsOptions(); }
 
+    // Einstellungsdatei der Standalone-App (nullptr im Plugin), siehe Lang::sharedSettings
+    PropertiesFile* standaloneSettings()
+    {
+       #if JucePlugin_Build_Standalone
+        if (auto* holder = StandalonePluginHolder::getInstance())
+            if (auto* f = dynamic_cast<PropertiesFile*> (holder->settings.get()))
+                if (f->getFile() == settingsOptions().getDefaultFile())
+                    return f;
+       #endif
+        return nullptr;
+    }
+
+    const bool sharedSettingsReady = [] { Lang::sharedSettings() = &standaloneSettings; return true; }();
+
     bool getSetting (const String& key)
     {
         PropertiesFile f (settingsOptions());
@@ -39,9 +53,7 @@ namespace
 
     void setSetting (const String& key, bool value)
     {
-        PropertiesFile f (settingsOptions());
-        f.setValue (key, value);
-        f.saveIfNeeded();
+        Lang::writeSettings ([&] (PropertiesFile& f) { f.setValue (key, value); });
     }
 
     String getSettingString (const String& key, const String& fallback = {})
@@ -52,9 +64,7 @@ namespace
 
     void setSettingString (const String& key, const String& value)
     {
-        PropertiesFile f (settingsOptions());
-        f.setValue (key, value);
-        f.saveIfNeeded();
+        Lang::writeSettings ([&] (PropertiesFile& f) { f.setValue (key, value); });
     }
 
     void drawCard (Graphics& g, Rectangle<float> r)
@@ -568,7 +578,7 @@ SettingsPanel::SettingsPanel()
     radio (themeAuto, 1); radio (themeLight, 1); radio (themeDark, 1);
     radio (langDE, 2);    radio (langEN, 2);
     radio (winFull, 3);   radio (winWindow, 3);
-    radio (curHand, 4);   radio (curCross, 4);  radio (curStd, 4);
+    radio (curHand, 4);   radio (curHandMiddle, 4);   radio (curCross, 4);  radio (curStd, 4);
 
     themeAuto.onClick  = [this] { if (themeAuto.getToggleState()  && onTheme) onTheme (Theme::Auto); };
     themeLight.onClick = [this] { if (themeLight.getToggleState() && onTheme) onTheme (Theme::Light); };
@@ -578,6 +588,7 @@ SettingsPanel::SettingsPanel()
     winFull.onClick    = [this] { if (winFull.getToggleState()   && onFullscreen) onFullscreen (true);  refresh(); };
     winWindow.onClick  = [this] { if (winWindow.getToggleState() && onFullscreen) onFullscreen (false); refresh(); };
     curHand.onClick    = [this] { if (curHand.getToggleState()  && onCursorMode) onCursorMode (CursorTheme::Hand); };
+    curHandMiddle.onClick = [this] { if (curHandMiddle.getToggleState() && onCursorMode) onCursorMode (CursorTheme::HandMiddle); };
     curCross.onClick   = [this] { if (curCross.getToggleState() && onCursorMode) onCursorMode (CursorTheme::Crosshair); };
     curStd.onClick     = [this] { if (curStd.getToggleState()   && onCursorMode) onCursorMode (CursorTheme::Standard); };
 
@@ -620,7 +631,8 @@ void SettingsPanel::open()
     audioRelease.setButtonText (Lang::t ("Ton freigeben", "Enable audio"));
     resetButton.setButtonText  (Lang::t ("Auf Standardwerte zur\xc3\xbc" "cksetzen", "Reset to defaults"));
     updAuto.setButtonText (Lang::t ("Beim Start automatisch suchen", "Check automatically on start"));
-    curHand.setButtonText  (Lang::t ("Hand", "Hand"));
+    curHand.setButtonText  (Lang::t ("Zeigefinger", "Index finger"));
+    curHandMiddle.setButtonText (Lang::t ("Mittelfinger", "Middle finger"));
     curCross.setButtonText (Lang::t ("Fadenkreuz", "Crosshair"));
     curStd.setButtonText   (Lang::t ("Standard", "Default"));
     supportButton.setButtonText (Lang::t ("Support & Social Media", "Support & social media"));
@@ -674,6 +686,7 @@ void SettingsPanel::refresh()
     updAuto.setToggleState (isAutoUpdate ? isAutoUpdate() : false, dontSendNotification);
     const auto cm = CursorTheme::mode();
     curHand.setToggleState  (cm == CursorTheme::Hand,      dontSendNotification);
+    curHandMiddle.setToggleState (cm == CursorTheme::HandMiddle, dontSendNotification);
     curCross.setToggleState (cm == CursorTheme::Crosshair, dontSendNotification);
     curStd.setToggleState   (cm == CursorTheme::Standard,  dontSendNotification);
     repaint();
@@ -757,7 +770,7 @@ void SettingsPanel::resized()
                         (Component*) &langDE, (Component*) &langEN, (Component*) &winFull, (Component*) &winWindow,
                         (Component*) &zoomBox, (Component*) &audioOpen, (Component*) &audioRelease, (Component*) &resetButton,
                         (Component*) &updAuto, (Component*) &updNow,
-                        (Component*) &curHand, (Component*) &curCross, (Component*) &curStd })
+                        (Component*) &curHand, (Component*) &curHandMiddle, (Component*) &curCross, (Component*) &curStd })
         comp->setVisible (false);
 
     auto row3 = [] (Rectangle<int> row, std::initializer_list<Component*> items)
@@ -798,7 +811,7 @@ void SettingsPanel::resized()
                 break;
             case Audio:      row3 (b.removeFromTop (40), { &audioOpen, &audioRelease }); break;
             case Updates:    row3 (b.removeFromTop (40), { &updAuto, &updNow }); break;
-            case Cursor:     row3 (b.removeFromTop (40), { &curHand, &curCross, &curStd }); break;
+            case Cursor:     row3 (b.removeFromTop (40), { &curHand, &curHandMiddle, &curCross, &curStd }); break;
             case Reset:      row3 (b.removeFromTop (40).withWidth (280), { &resetButton }); break;
             default: break;
         }
@@ -1325,9 +1338,9 @@ namespace
                   "Zoom",
                   "The interface always fits the window size and fills the whole width. Drag the window corner or turn the mouse wheel: width and height change together in 10 % steps. Over knobs and the tempo wheel use Ctrl + mouse wheel. Or choose it in the zoom menu next to TIPS at the top right. Start: 1180 x 680, after that every new window opens at the last used size." },
                 { "Mauszeiger",
-                  "Unter Einstellungen > Mauszeiger w\xc3\xa4hlen: Hand (offen, beim Dr\xc3\xbc" "cken geschlossen, \xc3\xbc" "ber Tasten zeigend), Fadenkreuz (beim Klicken erscheint ein Hitmarker, der kurz rot aufgeht \xe2\x80\x93 wie in einem Shooter) oder der Standard-Mauszeiger von Windows.",
+                  "Unter Einstellungen > Mauszeiger w\xc3\xa4hlen: Zeigefinger oder Mittelfinger (Hand offen, beim Dr\xc3\xbc" "cken geschlossen, \xc3\xbc" "ber Tasten zeigend), Fadenkreuz (beim Klicken erscheint ein Hitmarker, der kurz rot aufgeht \xe2\x80\x93 wie in einem Shooter) oder der Standard-Mauszeiger von Windows.",
                   "Mouse cursor",
-                  "Choose under Settings > Mouse cursor: hand (open, closed while pressing, pointing over buttons), crosshair (a hitmarker briefly opens in red when you click \xe2\x80\x93 like in a shooter) or the default Windows cursor." },
+                  "Choose under Settings > Mouse cursor: index finger or middle finger (hand open, closed while pressing, pointing over buttons), crosshair (a hitmarker briefly opens in red when you click \xe2\x80\x93 like in a shooter) or the default Windows cursor." },
                 { "Anzeigen verschieben",
                   "Am Griff (Punkte) oben rechts einer Anzeige ziehen, um die Seite zu wechseln.",
                   "Move displays",
@@ -1899,7 +1912,6 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
       curveSA (p, "soundAttackCurve"), curveSR (p, "soundReleaseCurve"),
       curveMA (p, "muteAttackCurve"),  curveMR (p, "muteReleaseCurve")
 {
-    fingerCursor = makeFingerCursor();
     carbon = makeCarbonTile();
     // Schriftzug als Vektor: alle <path d="..."> der SVG zu einem Pfad zusammenfassen (bleibt bei jedem Zoom scharf)
     if (auto xml = XmlDocument::parse (String::fromUTF8 (BinaryData::ShutteredSchriftzug_svg, BinaryData::ShutteredSchriftzug_svgSize)))
@@ -2181,7 +2193,7 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
             const auto pos = e.getEventRelativeTo (this).position;
             hitOverlay.hit (pos, 34.0f / jmax (0.25f, proc.uiZoom));
         }
-        else if (m == CursorTheme::Hand && comp != nullptr
+        else if (CursorTheme::isHand (m) && comp != nullptr
                  && dynamic_cast<TextEditor*> (comp) == nullptr && dynamic_cast<CardGrip*> (comp) == nullptr)
         {
             pressedComp = comp;
@@ -2378,9 +2390,7 @@ void MainPanel::runStartupSequence()
         {
             showChangelog ([this]
             {
-                PropertiesFile pf (settingsOptions());
-                pf.setValue ("lastSeenVersion", HOUSI_VERSION);
-                pf.saveIfNeeded();
+                setSettingString ("lastSeenVersion", HOUSI_VERSION);
                 showNextStartupStep();
             }, true);
         });
@@ -2727,6 +2737,10 @@ void MainPanel::showRelease (std::function<void()> then)
 void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
 {
     const auto text = Lang::t (
+        "1.4.12 (Beta)\n"
+        "  \xe2\x80\xa2  Neu: Mauszeiger mit Zeigefinger oder Mittelfinger w\xc3\xa4hlbar (Einstellungen > Mauszeiger)\n"
+        "  \xe2\x80\xa2  Besser: alle Mauszeiger neu gezeichnet, in einheitlichem Stil\n"
+        "  \xe2\x80\xa2  Fix: Die Standalone-App beh\xc3\xa4lt ge\xc3\xa4nderte Einstellungen nach dem Neustart\n\n"
         "1.4.11 (Beta)\n"
         "  \xe2\x80\xa2  Besser: Rechtstexte nennen die Logo-Schrift Hypik in einem eigenen Abschnitt\n\n"
         "1.4.10 (Beta)\n"
@@ -2874,6 +2888,10 @@ void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
         "0.1.1\n"
         "  \xe2\x80\xa2  Mischpult-Optik mit LED-Drehkn\xc3\xb6" "pfen, Presets, ziehbare Anzeige\n"
         "  \xe2\x80\xa2  Sync in Notenwerten, BPM-Anzeige, Invert, automatische Versionsnummer",
+        "1.4.12 (Beta)\n"
+        "  \xe2\x80\xa2  New: choose a mouse cursor with index finger or middle finger (Settings > Mouse cursor)\n"
+        "  \xe2\x80\xa2  Improved: all mouse cursors redrawn in one consistent style\n"
+        "  \xe2\x80\xa2  Fix: The standalone app now keeps changed settings after a restart\n\n"
         "1.4.11 (Beta)\n"
         "  \xe2\x80\xa2  Improved: legal texts name the logo font Hypik in its own section\n\n"
         "1.4.10 (Beta)\n"
@@ -4105,10 +4123,11 @@ HousiShutterEditor::HousiShutterEditor (HousiShutterAudioProcessor& p)
 HousiShutterEditor::~HousiShutterEditor()
 {
     // Fenstergrösse merken (ohne Vollbild), wie in RoutedMidi beim Schliessen
-    PropertiesFile f (settingsOptions());
-    f.setValue ("windowW", lastWindowW);
-    f.setValue ("windowH", lastWindowH);
-    f.saveIfNeeded();
+    Lang::writeSettings ([this] (PropertiesFile& f)
+    {
+        f.setValue ("windowW", lastWindowW);
+        f.setValue ("windowH", lastWindowH);
+    });
     setLookAndFeel (nullptr);
 }
 
@@ -4245,6 +4264,9 @@ void HousiShutterEditor::parentHierarchyChanged()
         if (win == nullptr)
             return;
 
+        // Grösse vorher merken: der Wechsel der Titelleiste macht den Inhalt 2 Pixel breiter
+        const int w = ed != nullptr ? ed->getWidth() : 0, h = ed != nullptr ? ed->getHeight() : 0;
+
         // Windows-Titelleiste mit Maximieren -> Einrasten am Bildschirmrand (Snap) funktioniert
         win->setTitleBarButtonsRequired (DocumentWindow::allButtons, false);
         win->setUsingNativeTitleBar (true);
@@ -4252,7 +4274,6 @@ void HousiShutterEditor::parentHierarchyChanged()
 
         if (ed != nullptr)
         {
-            const int w = ed->getWidth(), h = ed->getHeight();
             ed->setSize (w, h + 1);
             ed->setSize (w, h);
 

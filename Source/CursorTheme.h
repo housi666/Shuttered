@@ -1,4 +1,4 @@
-// Shuttered v1.4.11 · Build 47 · 2026-12-30
+// Shuttered v1.4.12 · Build 48 · 2026-12-30
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -10,23 +10,23 @@
 #include "Lang.h"
 
 //==============================================================================
-// Mauszeiger-Stile: Hand, Fadenkreuz (mit Hitmarker beim Klicken) oder Standard.
+// Mauszeiger-Stile: Hand (über Tasten Zeigefinger oder Mittelfinger), Fadenkreuz (mit Hitmarker beim Klicken) oder Standard.
 // Die Symbole liegen als SVG in Resources/Cursors und sind ins Programm eingebettet.
 namespace CursorTheme
 {
-    enum Mode { Hand = 0, Crosshair = 1, Standard = 2 };
+    enum Mode { Hand = 0, Crosshair = 1, Standard = 2, HandMiddle = 3 };   // Zahlen stehen in den Einstellungen, nicht ändern
+
+    inline bool isHand (Mode m) { return m == Hand || m == HandMiddle; }
 
     inline Mode mode()
     {
         juce::PropertiesFile f (Lang::settingsOptions());
-        return (Mode) juce::jlimit (0, 2, f.getIntValue ("cursorMode", (int) Hand));
+        return (Mode) juce::jlimit (0, 3, f.getIntValue ("cursorMode", (int) Hand));
     }
 
     inline void setMode (Mode m)
     {
-        juce::PropertiesFile f (Lang::settingsOptions());
-        f.setValue ("cursorMode", (int) m);
-        f.saveIfNeeded();
+        Lang::writeSettings ([m] (juce::PropertiesFile& f) { f.setValue ("cursorMode", (int) m); });
     }
 
     inline std::unique_ptr<juce::Drawable> loadSvg (const char* data, int size)
@@ -109,10 +109,11 @@ namespace CursorTheme
         const Rectangle<float> vb (7, 6, 20, 20);
         const auto open   = render (BinaryData::hand_open_svg,   BinaryData::hand_open_svgSize,   vb, 32, false);
         const auto closed = render (BinaryData::hand_closed_svg, BinaryData::hand_closed_svgSize, vb, 32, false);
-        const auto point  = render (BinaryData::hand_point_svg,  BinaryData::hand_point_svgSize,  vb, 32, false);
+        const auto point  = m == HandMiddle ? render (BinaryData::hand_point_middle_svg, BinaryData::hand_point_middle_svgSize, vb, 32, false)
+                                            : render (BinaryData::hand_point_svg, BinaryData::hand_point_svgSize, vb, 32, false);
         s.normal  = MouseCursor (open,   14, 18);   // Handmitte
         s.pressed = MouseCursor (closed, 15, 19);
-        s.pointer = MouseCursor (point,  13, 3);    // Zeigefingerspitze
+        s.pointer = MouseCursor (point,  13, 3);    // Fingerspitze (bei beiden gleich)
         return s;
     }
 

@@ -1,4 +1,4 @@
-// Shuttered v1.4.11 · Build 47 · 2026-12-30
+// Shuttered v1.4.12 · Build 48 · 2026-12-30
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>

@@ -1,4 +1,4 @@
-Shuttered v1.4.11 · Build 47 · 2026-12-30
+Shuttered v1.4.12 · Build 48 · 2026-12-30
 
 SHUTTERED - VST3-Plugin + Standalone-App
 =======================================
@@ -109,7 +109,7 @@ ANLEITUNG IN DER APP:
 
 EINSTELLUNGEN (Gabelschlüssel oben rechts):
  Darstellung (Hell / Dunkel / Auto), Sprache (DE / EN), Fenster (Vollbild /
- Fenstermodus, Zoom), Mauszeiger (Hand / Fadenkreuz / Standard), Audio (nur Standalone),
+ Fenstermodus, Zoom), Mauszeiger (Zeigefinger / Mittelfinger / Fadenkreuz / Standard), Audio (nur Standalone),
  Updates und "Auf Standardwerte zurücksetzen".
  Zoom: Zoom-Menü neben TIPPS oder Ctrl + Mausrad (5-%-Schritte).
  Start-Zoom: Plugin 75 %, Standalone 125 % (im Vollbild).
@@ -294,6 +294,13 @@ NEU IN 1.2.0
 NEU IN 1.2.1
 ------------
  - Test-Update (Update-Hinweis, Ladefenster, Installation).
+
+NEU IN 1.4.12
+-------------
+ - Einstellungen > Mauszeiger: Zeigefinger, Mittelfinger, Fadenkreuz oder Standard.
+ - Alle Mauszeiger neu gezeichnet, in einheitlichem Stil.
+ - Standalone-App: geänderte Einstellungen (Mauszeiger, Darstellung, Sprache, Fenster) bleiben nach
+   dem Neustart erhalten.
 
 NEU IN 1.4.11
 -------------

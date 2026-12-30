@@ -1,4 +1,4 @@
-@rem Shuttered v1.4.11 · Build 47 · 2026-12-30
+@rem Shuttered v1.4.12 · Build 48 · 2026-12-30
 @echo off
 setlocal
 cd /d "%~dp0"
@@ -112,7 +112,6 @@ echo.
 echo BUILD ERFOLGREICH!  Version %VER% %PHASE% (Build %BLD%)
 echo Alles liegt im Ordner "fertig".
 echo.
-start "" "%cd%\fertig"
 pause
 exit /b 0
 

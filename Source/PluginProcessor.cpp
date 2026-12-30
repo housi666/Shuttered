@@ -1,4 +1,4 @@
-// Shuttered v1.4.11 · Build 47 · 2026-12-30
+// Shuttered v1.4.12 · Build 48 · 2026-12-30
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "Lang.h"
@@ -27,9 +27,7 @@ HousiShutterAudioProcessor::HousiShutterAudioProcessor()
 void HousiShutterAudioProcessor::releaseSafetyMute()
 {
     safetyMute.store (false);
-    PropertiesFile f (Lang::settingsOptions());
-    f.setValue ("audioReleased", true);
-    f.saveIfNeeded();
+    Lang::writeSettings ([] (PropertiesFile& f) { f.setValue ("audioReleased", true); });
 }
 
 AudioProcessorValueTreeState::ParameterLayout HousiShutterAudioProcessor::createLayout()

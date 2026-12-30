@@ -1,4 +1,4 @@
-// Shuttered v1.4.11 · Build 47 · 2026-12-30
+// Shuttered v1.4.12 · Build 48 · 2026-12-30
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -175,7 +175,7 @@ private:
 
     juce::TextButton closeButton;
     juce::TextButton themeAuto, themeLight, themeDark, langDE, langEN, winFull, winWindow,
-                     audioOpen, audioRelease, resetButton, updAuto, updNow, curHand, curCross, curStd,
+                     audioOpen, audioRelease, resetButton, updAuto, updNow, curHand, curHandMiddle, curCross, curStd,
                      supportButton;
     juce::ComboBox zoomBox;
 };
@@ -415,7 +415,6 @@ private:
     void layoutKnobs (juce::Rectangle<int> section, int first, int count, juce::ComboBox* noteBox);
 
     HousiShutterAudioProcessor& proc;
-    juce::MouseCursor fingerCursor;
     CursorTheme::Set cursors;
     HitmarkerOverlay hitOverlay;
 

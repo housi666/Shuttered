@@ -1,4 +1,4 @@
-Shuttered v1.4.11 · Build 47 · 2026-12-30 · CLAUDE.md
+Shuttered v1.4.12 · Build 48 · 2026-12-30 · CLAUDE.md
 
 # Shuttered
 
@@ -7,9 +7,10 @@ Kostenlos, darf weitergegeben werden. Verteilung über GitHub Releases. Ein Laie
 Gemeinsame Rules: Repo Claude-Rules, %USERPROFILE%\Documents\GitHub\Claude-Rules\CLAUDE.md (allgemein) und Plugins\CLAUDE.md (Plugins). ..\CLAUDE.md verweist nur noch dorthin.
 
 ## Stand
-- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.11 · Build 47. Offene Punkte stehen in RoadMap.txt (F1, F9, F10, F12, F13, F18, F19): zuerst lesen.
+- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.12 · Build 48. Offene Punkte stehen in RoadMap.txt (F1, F9, F10, F12, F13, F18): zuerst lesen.
 - Build 46 ist von Housi getestet (30.12.2026) und als Release v1.4.10 auf GitHub.
 - Build 47 (Schrift-Hinweis nach Rules P59) ist als Release v1.4.11 auf GitHub (30.12.2026).
+- Build 48 (eigene Mauszeiger, Auswahl Zeigefinger oder Mittelfinger, Standalone-App behält Einstellungen) ist als Release v1.4.12 auf GitHub (30.12.2026), Test durch Housi ausstehend.
 
 ## Dateien
 - RoadMap.txt, Changelog.txt, ANLEITUNG.txt

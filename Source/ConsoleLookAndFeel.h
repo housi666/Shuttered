@@ -1,4 +1,4 @@
-// Shuttered v1.4.11 · Build 47 · 2026-12-30
+// Shuttered v1.4.12 · Build 48 · 2026-12-30
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -114,9 +114,7 @@ namespace Theme
     inline void setMode (Mode m)
     {
         mode() = m;
-        juce::PropertiesFile f (Lang::settingsOptions());
-        f.setValue ("theme", (int) m);
-        f.saveIfNeeded();
+        Lang::writeSettings ([m] (juce::PropertiesFile& f) { f.setValue ("theme", (int) m); });
     }
 
     inline bool isDark()
@@ -171,56 +169,6 @@ inline juce::Image makeCarbonTile()
             }
         }
     return img;
-}
-
-//==============================================================================
-// Mauszeiger: Hand mit ausgestrecktem Mittelfinger (eigene Zeichnung)
-inline juce::MouseCursor makeFingerCursor()
-{
-    using namespace juce;
-    const float S = 2.0f; // 32er Entwurf in 64 px
-    Image img (Image::ARGB, 64, 64, true);
-    Graphics g (img);
-
-    auto shape = [&] (float grow)
-    {
-        Path p;
-        auto rr = [&] (float x0, float y0, float x1, float y1, float rad)
-        {
-            p.addRoundedRectangle ((x0 - grow) * S, (y0 - grow) * S, (x1 - x0 + 2 * grow) * S, (y1 - y0 + 2 * grow) * S, (rad + grow) * S);
-        };
-        auto el = [&] (float x0, float y0, float x1, float y1)
-        {
-            p.addEllipse ((x0 - grow) * S, (y0 - grow) * S, (x1 - x0 + 2 * grow) * S, (y1 - y0 + 2 * grow) * S);
-        };
-        rr (12.0f, 1.0f, 19.0f, 20.0f, 3.5f);   // Mittelfinger
-        el (5.5f, 11.0f, 12.5f, 18.0f);          // Knöchel Zeigefinger
-        el (18.5f, 11.5f, 24.5f, 18.0f);         // Knöchel Ringfinger
-        el (22.5f, 13.5f, 27.5f, 19.5f);         // Knöchel kleiner Finger
-        rr (5.0f, 14.0f, 26.5f, 27.0f, 5.0f);    // Faust
-        rr (9.0f, 25.0f, 22.0f, 31.0f, 1.5f);    // Handgelenk
-        return p;
-    };
-
-    g.setColour (Colours::black);
-    g.fillPath (shape (1.0f));
-    g.setColour (Colours::white);
-    g.fillPath (shape (0.0f));
-
-    // Daumen und Fingerlinien
-    Path thumb;
-    thumb.addRoundedRectangle (6.5f * S, 18.5f * S, 11.5f * S, 4.0f * S, 2.0f * S);
-    g.setColour (Colours::white);
-    g.fillPath (thumb);
-    g.setColour (Colours::black);
-    g.strokePath (thumb, PathStrokeType (0.9f * S));
-    g.drawLine (12.2f * S, 14.0f * S, 12.2f * S, 18.0f * S, 0.8f * S);
-    g.drawLine (19.0f * S, 14.0f * S, 19.0f * S, 18.0f * S, 0.8f * S);
-    g.drawLine (23.0f * S, 16.0f * S, 23.0f * S, 19.5f * S, 0.8f * S);
-    g.setColour (Colour (0xffb4b4b4));
-    g.drawLine (13.5f * S, 3.0f * S, 13.5f * S, 5.0f * S, 0.6f * S);
-
-    return MouseCursor (img, 31, 2, 2.0f);
 }
 
 //==============================================================================

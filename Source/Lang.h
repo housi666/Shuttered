@@ -1,4 +1,4 @@
-// Shuttered v1.4.11 · Build 47 · 2026-12-30
+// Shuttered v1.4.12 · Build 48 · 2026-12-30
 #pragma once
 
 #include <juce_data_structures/juce_data_structures.h>
@@ -56,6 +56,35 @@ namespace Lang
         return o;
     }
 
+    // In der Standalone-App hält JUCE eine eigene Kopie derselben Einstellungsdatei im Speicher und
+    // schreibt sie beim Beenden zurück. Darum muss dort über diese Kopie gespeichert werden,
+    // sonst gehen Änderungen verloren (bis 1.4.11). PluginEditor.cpp trägt die Funktion ein.
+    using SharedSettings = juce::PropertiesFile* (*)();
+    inline SharedSettings& sharedSettings()
+    {
+        static SharedSettings f = nullptr;
+        return f;
+    }
+
+    // Einstellungen ändern und sofort speichern (immer hierüber, nie direkt in eine eigene PropertiesFile)
+    template <typename Change>
+    void writeSettings (Change&& change)
+    {
+        if (auto get = sharedSettings())
+        {
+            if (auto* shared = get())
+            {
+                change (*shared);
+                shared->saveIfNeeded();
+                return;
+            }
+        }
+
+        juce::PropertiesFile f (settingsOptions());
+        change (f);
+        f.saveIfNeeded();
+    }
+
     inline Id& current()
     {
         static Id lang = []
@@ -72,9 +101,7 @@ namespace Lang
     inline void set (Id id)
     {
         current() = id;
-        juce::PropertiesFile f (settingsOptions());
-        f.setValue ("language", id == DE ? "de" : "en");
-        f.saveIfNeeded();
+        writeSettings ([id] (juce::PropertiesFile& f) { f.setValue ("language", id == DE ? "de" : "en"); });
     }
 
     inline bool isGerman() { return current() == DE; }
@@ -82,9 +109,7 @@ namespace Lang
     // Sprache wieder wie Windows (gespeicherte Wahl löschen)
     inline void resetToSystem()
     {
-        juce::PropertiesFile f (settingsOptions());
-        f.removeValue ("language");
-        f.saveIfNeeded();
+        writeSettings ([] (juce::PropertiesFile& f) { f.removeValue ("language"); });
         current() = juce::SystemStats::getUserLanguage().startsWithIgnoreCase ("de") ? DE : EN;
     }
 
