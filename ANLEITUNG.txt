@@ -1,4 +1,4 @@
-Shuttered v1.4.6 · Build 42 · 2026-12-25
+Shuttered v1.4.9 · Build 45 · 2026-12-30
 
 SHUTTERED - VST3-Plugin + Standalone-App
 =======================================
@@ -295,6 +295,26 @@ NEU IN 1.2.0
 NEU IN 1.2.1
 ------------
  - Test-Update (Update-Hinweis, Ladefenster, Installation).
+
+NEU IN 1.4.9
+------------
+ - TIPPS > Rechtstexte: Nutzungsbedingungen, Datenschutz und Lizenzen. Text ändern ohne Code:
+   Rechtstexte.txt (Deutsch) und Rechtstexte_EN.txt (Englisch), danach neu bauen.
+ - Phasen-Abzeichen (BETA) unter dem Schriftzug, kommt aus HOUSI_PHASE.
+ - Changelog im Programm mit Typen (Neu, Besser, Fix, Intern), Tipps mit Hinweis auf Claude (KI).
+ - Einstellungen: Taste heisst jetzt "Support & Social Media".
+
+NEU IN 1.4.8
+------------
+ - Update-Funktion nach Regelwerk P29: Version aus dem Setup-Dateinamen (Shuttered-Setup-vX.Y.Z-BuildN.exe),
+   nur falls keiner passt aus dem Tag. Der Tag darf also auch falsch heissen.
+ - Vor der Installation wird die SHA-256-Prüfsumme mit dem Wert von GitHub ("digest") verglichen.
+   Stimmt sie nicht, wird die Datei verworfen. GitHub berechnet die Summe beim Hochladen selbst, nichts zu tun.
+
+NEU IN 1.4.7
+------------
+ - Neues Housi-Logo auf dem Pult (links neben MUTE): Resources\HousiLogo.svg, Vorlage von Housi, Stand 19.12.2026. Als Vektor weiss gezeichnet.
+ - Intern: unbenutzter Code entfernt.
 
 NEU IN 1.4.6
 ------------

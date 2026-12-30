@@ -1,4 +1,4 @@
-// Shuttered v1.4.6 · Build 42 · 2026-12-25
+// Shuttered v1.4.9 · Build 45 · 2026-12-30
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -190,7 +190,6 @@ public:
     ScreenDialog();
     void showInput (const juce::String& title, const juce::String& initial, Callback cb);
     void showConfirm (const juce::String& title, const juce::String& message, Callback cb);
-    void showMessage (const juce::String& title, const juce::String& message);
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -271,7 +270,7 @@ public:
     TipsPanel();
     ~TipsPanel() override;
     void openSupport();   // Tipps öffnen, Support aufklappen, Social-Links 3x gelb blinken
-    std::function<void()> onChangelog, onPreAlpha;
+    std::function<void()> onChangelog, onPreAlpha, onLegal;
     void open();
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -287,7 +286,7 @@ private:
     std::unique_ptr<Content> content;
     juce::TextEditor search;
     juce::Viewport view;
-    juce::TextButton closeButton, okButton, changelogButton, preAlphaButton;
+    juce::TextButton closeButton, okButton, changelogButton, preAlphaButton, legalButton;
     SocialButton instaButton { SocialButton::Instagram }, tiktokButton { SocialButton::TikTok },
                  bandcampButton { SocialButton::Bandcamp };
 };
@@ -384,6 +383,7 @@ private:
     std::unique_ptr<UpdateChecker::Result> pendingUpdate;
     bool startupFinished = false, manualUpdateCheck = false; // Start-Hinweise fertig
     void showPreAlpha (std::function<void()> then);
+    void showLegal (std::function<void()> then);
     void showRelease (std::function<void()> then);
     void showChangelog (std::function<void()> then, bool latestOnly = false);
     void showAudioNotice (std::function<void()> then);
@@ -429,7 +429,8 @@ private:
     } clickWatcher;
     juce::Component::SafePointer<juce::Component> pressedComp;
     static bool isClickable (juce::Component* c);
-    juce::Image carbon, housiLogo;
+    juce::Image carbon;
+    std::unique_ptr<juce::Drawable> housiLogo;   // Housi-Logo (Resources\HousiLogo.svg), auf dem Pult links neben MUTE
     juce::Path logoPath;   // Schriftzug SHUTTERED (Hypik) als Vektor, aus Resources/ShutteredSchriftzug.svg
 
     EnvelopeView envelope;

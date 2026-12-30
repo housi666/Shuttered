@@ -1,4 +1,4 @@
-// Shuttered v1.4.6 · Build 42 · 2026-12-25
+// Shuttered v1.4.9 · Build 45 · 2026-12-30
 #include "ReaperBridge.h"
 
 #if JucePlugin_Build_VST3

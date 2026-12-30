@@ -1,4 +1,4 @@
-// Shuttered v1.4.6 · Build 42 · 2026-12-25
+// Shuttered v1.4.9 · Build 45 · 2026-12-30
 #include "PluginEditor.h"
 #include "Version.h"
 
@@ -623,7 +623,7 @@ void SettingsPanel::open()
     curHand.setButtonText  (Lang::t ("Hand", "Hand"));
     curCross.setButtonText (Lang::t ("Fadenkreuz", "Crosshair"));
     curStd.setButtonText   (Lang::t ("Standard", "Default"));
-    supportButton.setButtonText (Lang::t ("Support & Socials", "Support & socials"));
+    supportButton.setButtonText (Lang::t ("Support & Social Media", "Support & social media"));
     updNow.setButtonText  (Lang::t ("Jetzt nach Updates suchen", "Check for updates now"));
 
     const float current = zoomBox.getSelectedId() > 0 && zoomBox.getSelectedId() != fitZoomId
@@ -936,13 +936,6 @@ void ScreenDialog::showConfirm (const String& t, const String& m, Callback cb)
     open();
 }
 
-void ScreenDialog::showMessage (const String& t, const String& m)
-{
-    title = t; message = m; inputMode = false; callback = nullptr;
-    editor.setVisible (false);
-    cancelButton.setVisible (false);
-    open();
-}
 
 void ScreenDialog::finish (bool ok)
 {
@@ -1350,15 +1343,15 @@ namespace
                   "Wrench",
                   "The wrench at the top right opens the settings: appearance (light, dark, auto), language, window, mouse cursor, audio, updates and reset." },
                 { "Updates",
-                  "Unter Einstellungen > Updates nach neuen Versionen suchen. Wer will, schaltet dort die automatische Suche beim Start ein (Standard: aus, h\xc3\xb6" "chstens alle 12 Stunden). Gibt es eine neue Version, erscheint ein Hinweis mit dem Changelog. Mit \xc2\xabJetzt installieren\xc2\xbb wird das Update mit Ladebalken heruntergeladen; danach best\xc3\xa4tigst du die Installation. Eine Version kann man \xc3\xbc" "berspringen.",
+                  "Unter Einstellungen > Updates nach neuen Versionen suchen. Wer will, schaltet dort die automatische Suche beim Start ein (Standard: aus, h\xc3\xb6" "chstens alle 12 Stunden). Gibt es eine neue Version, erscheint ein Hinweis mit dem Changelog. Mit \xc2\xabJetzt installieren\xc2\xbb wird das Update mit Ladebalken heruntergeladen und mit der Pr\xc3\xbc" "fsumme (SHA-256) von GitHub gepr\xc3\xbc" "ft; danach best\xc3\xa4tigst du die Installation. Eine Version kann man \xc3\xbc" "berspringen.",
                   "Updates",
-                  "Check for new versions under Settings > Updates. If you like, switch on the automatic check on start there (default: off, at most every 12 hours). If there is a new version, a notice with the changelog appears. \"Install now\" downloads the update with a progress bar; then you confirm the installation. A version can be skipped." },
+                  "Check for new versions under Settings > Updates. If you like, switch on the automatic check on start there (default: off, at most every 12 hours). If there is a new version, a notice with the changelog appears. \"Install now\" downloads the update with a progress bar and checks it against the checksum (SHA-256) from GitHub; then you confirm the installation. A version can be skipped." },
                 { "Standardwerte",
                   "Auf Standardwerte zur\xc3\xbc" "cksetzen stellt Darstellung, Sprache, Zoom, Fenster und das Init-Preset wieder her, schaltet MUTE und SYNC KNOBS aus \xe2\x80\x93 mit Nachfrage.",
                   "Defaults",
                   "Reset to defaults restores appearance, language, zoom, window and the Init preset and switches MUTE and SYNC KNOBS off \xe2\x80\x93 after a confirmation." } } },
 
-            { "9", "Hilfe & Support", "Help & support", {
+            { "9", "Support & Social Media", "Support & social media", {
                 { "Support",
                   "Fragen, Fehler oder Ideen? Schreib Housi auf Instagram oder TikTok: @housi_666. Ein Spendenlink folgt \xe2\x80\x93 wer schon jetzt spenden m\xc3\xb6" "chte, meldet sich ebenfalls dort. Musik von Housi gibt es auf Bandcamp. Die Tasten unten \xc3\xb6" "ffnen die Profile.",
                   "Support",
@@ -1549,7 +1542,7 @@ void SocialButton::paintButton (Graphics& g, bool highlighted, bool down)
 {
     getLookAndFeel().drawButtonBackground (g, *this, Colour(), highlighted, down);
 
-    // Aufleuchten (aus den Einstellungen: Support & Socials)
+    // Aufleuchten (aus den Einstellungen: Support & Social Media)
     if ((bool) getProperties()["flash"])
     {
         const auto b = getLocalBounds().toFloat().reduced (1.0f);
@@ -1643,7 +1636,7 @@ TipsPanel::TipsPanel()
     view.setScrollBarsShown (true, false);
     view.setScrollBarThickness (8);
 
-    for (TextButton* b : { (TextButton*) &closeButton, (TextButton*) &okButton, (TextButton*) &changelogButton, (TextButton*) &preAlphaButton,
+    for (TextButton* b : { (TextButton*) &closeButton, (TextButton*) &okButton, (TextButton*) &changelogButton, (TextButton*) &preAlphaButton, (TextButton*) &legalButton,
                            (TextButton*) &instaButton, (TextButton*) &tiktokButton, (TextButton*) &bandcampButton })
     {
         styleScreenButton (*b, b == &okButton);
@@ -1654,6 +1647,7 @@ TipsPanel::TipsPanel()
     okButton.onClick    = [this] { setVisible (false); };
     changelogButton.onClick = [this] { setVisible (false); if (onChangelog) onChangelog(); };
     preAlphaButton.onClick  = [this] { setVisible (false); if (onPreAlpha) onPreAlpha(); };
+    legalButton.onClick     = [this] { setVisible (false); if (onLegal) onLegal(); };
     instaButton.onClick  = [] { URL ("https://www.instagram.com/housi_666/").launchInDefaultBrowser(); };
     tiktokButton.onClick = [] { URL ("https://www.tiktok.com/@housi_666").launchInDefaultBrowser(); };
     bandcampButton.onClick = [] { URL ("https://housi.bandcamp.com").launchInDefaultBrowser(); };
@@ -1663,7 +1657,7 @@ void TipsPanel::openSupport()
 {
     search.setText ({}, false);
     open();
-    content->showOnly (8);   // Kategorie "Hilfe & Support"
+    content->showOnly (8);   // Kategorie "Support & Social Media"
     relayout();
     view.setViewPosition (0, 0);
     flashFrames = 48;        // 3x gelb aufleuchten
@@ -1711,6 +1705,7 @@ void TipsPanel::open()
     okButton.setButtonText (Lang::t ("Verstanden", "Got it"));
     changelogButton.setButtonText ("Changelog");
     preAlphaButton.setButtonText (Lang::t ("Wichtiger Hinweis", "Important notice"));
+    legalButton.setButtonText (Lang::t ("Rechtstexte", "Legal"));
     instaButton.setButtonText ("Instagram");
     tiktokButton.setButtonText ("TikTok");
     bandcampButton.setButtonText ("Bandcamp");
@@ -1759,6 +1754,8 @@ void TipsPanel::resized()
     changelogButton.setBounds (footer.removeFromLeft (110));
     footer.removeFromLeft (8);
     preAlphaButton.setBounds (footer.removeFromLeft (150));
+    footer.removeFromLeft (8);
+    legalButton.setBounds (footer.removeFromLeft (116));
 
     view.setBounds (r);
     relayout();
@@ -1780,7 +1777,14 @@ void TipsPanel::paint (Graphics& g)
     auto r = cardBounds().reduced (24, 22);
     g.setColour (th.text);
     g.setFont (UIFont::get (19.0f, UIFont::SemiBold));
-    g.drawText (Lang::t ("Tipps & Anleitung", "Tips & manual"), r.removeFromTop (28), Justification::centredLeft);
+    auto titleRow = r.removeFromTop (28);
+    g.drawText (Lang::t ("Tipps & Anleitung", "Tips & manual"), titleRow, Justification::centredLeft);
+
+    // Offenlegung (Regelwerk P12)
+    g.setColour (th.muted);
+    g.setFont (UIFont::get (12.0f));
+    g.drawText (Lang::t ("Dieses Tool wurde mit Claude (KI) erstellt", "This tool was created with Claude (AI)"),
+                titleRow.withTrimmedRight (44), Justification::centredRight);
 
     // Lupe im Suchfeld
     {
@@ -1901,7 +1905,13 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
     if (auto xml = XmlDocument::parse (String::fromUTF8 (BinaryData::ShutteredSchriftzug_svg, BinaryData::ShutteredSchriftzug_svgSize)))
         for (auto* e : xml->getChildWithTagNameIterator ("path"))
             logoPath.addPath (Drawable::parseSVGPath (e->getStringAttribute ("d")));
-    housiLogo = ImageCache::getFromMemory (BinaryData::HousiLogoWhite_png, BinaryData::HousiLogoWhite_pngSize);
+    // Housi-Logo als Vektor (Resources\HousiLogo.svg, Vorlage von Housi, 19.12.2026), dunkle Flächen weiss für das dunkle Pult
+    housiLogo = Drawable::createFromImageData (BinaryData::HousiLogo_svg, (size_t) BinaryData::HousiLogo_svgSize);
+    if (housiLogo != nullptr)
+    {
+        housiLogo->replaceColour (Colours::black, Colours::white);
+        housiLogo->replaceColour (Colour (0xff1a1a1a), Colours::white);
+    }
 
     addAndMakeVisible (envelope);
     addAndMakeVisible (tempoCard);
@@ -2211,6 +2221,7 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
     // Aus den Tipps ge\xc3\xb6" "ffnet: Schliessen f\xc3\xbchrt zur\xc3\xbc" "ck zu den Tipps
     tips.onChangelog = [this] { showChangelog ([this] { tips.open(); }); };
     tips.onPreAlpha  = [this] { showPreAlpha  ([this] { tips.open(); }); };
+    tips.onLegal     = [this] { showLegal     ([this] { tips.open(); }); };
 
     swapPos = proc.param ("invert") > 0.5f ? 1.0f : 0.0f;
 
@@ -2495,7 +2506,7 @@ void MainPanel::showUpdate (const UpdateChecker::Result& r)
                     + Lang::t ("Installiert:  ", "Installed:  ") + String (HOUSI_VERSION) + "\n"
                     + Lang::t ("Neu:  ", "New:  ") + r.latest + "\n\n"
                     + (notes.isNotEmpty() ? Lang::t ("Changelog ", "Changelog ") + r.latest + ":\n" + notes + "\n\n" : String())
-                    + (r.assetUrl.isNotEmpty()
+                    + (r.assetUrl.isNotEmpty() && r.sha256.isNotEmpty()
                            ? Lang::t ("Mit \xc2\xabJetzt installieren\xc2\xbb wird das Update direkt hier geladen und installiert.",
                                       "\"Install now\" downloads and installs the update right here.")
                            : Lang::t ("Lade den Installer auf der Download-Seite herunter. Im Plugin vorher Reaper schliessen.",
@@ -2503,7 +2514,8 @@ void MainPanel::showUpdate (const UpdateChecker::Result& r)
 
     const auto url = r.pageUrl;
     const auto latest = r.latest;
-    const auto canInstall = r.assetUrl.isNotEmpty();
+    // Regelwerk P29: direkt installieren nur mit bekannter SHA-256-Summe, sonst Download-Seite
+    const auto canInstall = r.assetUrl.isNotEmpty() && r.sha256.isNotEmpty();
 
     info.show (Lang::t ("Update verf\xc3\xbcgbar", "Update available") + String::fromUTF8 ("  \xc2\xb7  ") + latest, text,
                canInstall ? Lang::t ("Jetzt installieren", "Install now") : Lang::t ("Zur Download-Seite", "Go to download page"),
@@ -2529,12 +2541,22 @@ void MainPanel::downloadUpdate (const UpdateChecker::Result& r)
     const auto page = r.pageUrl;
 
     downloader.onProgress = [this] (int64 done, int64 total) { downloadPanel.setProgress (done, total); };
-    downloader.onFinished = [this, latest, page] (bool ok, File file)
+    downloader.onFinished = [this, latest, page] (bool ok, File file, bool hashWrong)
     {
         downloadPanel.setVisible (false);
         if (ok)
         {
             installUpdate (file, latest);
+            return;
+        }
+
+        if (hashWrong)
+        {
+            info.show (Lang::t ("Pr\xc3\xbc" "fung fehlgeschlagen", "Check failed"),
+                       Lang::t ("Die geladene Datei stimmt nicht mit der Pr\xc3\xbc" "fsumme (SHA-256) auf GitHub \xc3\xbc" "berein. Sie wurde aus Sicherheitsgr\xc3\xbc" "nden verworfen und nicht installiert. Versuche es sp\xc3\xa4ter nochmals oder lade den Installer auf der Download-Seite selbst herunter.",
+                                "The downloaded file does not match the checksum (SHA-256) on GitHub. For safety it was discarded and not installed. Try again later or download the installer yourself from the download page."),
+                       Lang::t ("Zur Download-Seite", "Go to download page"), [page] { URL (page).launchInDefaultBrowser(); },
+                       Lang::t ("Schliessen", "Close"), [this] { info.close(); }, nullptr);
             return;
         }
 
@@ -2544,7 +2566,7 @@ void MainPanel::downloadUpdate (const UpdateChecker::Result& r)
                    Lang::t ("Zur Download-Seite", "Go to download page"), [page] { URL (page).launchInDefaultBrowser(); },
                    Lang::t ("Schliessen", "Close"), [this] { info.close(); }, nullptr);
     };
-    downloader.start (r.assetUrl, r.assetName, r.assetSize);
+    downloader.start (r.assetUrl, r.assetName, r.assetSize, r.sha256);
 }
 
 void MainPanel::installUpdate (const File& installer, const String& version)
@@ -2636,6 +2658,25 @@ void MainPanel::showPreAlpha (std::function<void()> then)
                Lang::t ("Verstanden", "I understand"), then, {}, nullptr, then);
 }
 
+void MainPanel::showLegal (std::function<void()> then)
+{
+    // Text aus Rechtstexte.txt bzw. Rechtstexte_EN.txt (eingebettet). Erste Zeile (Kopfzeile) und Zeilen mit // auslassen
+    const auto raw = Lang::isGerman() ? String::fromUTF8 (BinaryData::Rechtstexte_txt, BinaryData::Rechtstexte_txtSize)
+                                      : String::fromUTF8 (BinaryData::Rechtstexte_EN_txt, BinaryData::Rechtstexte_EN_txtSize);
+    auto lines = StringArray::fromLines (raw);
+    lines.remove (0);
+    for (int i = lines.size(); --i >= 0;)
+    {
+        auto& l = lines.getReference (i);
+        if (l.startsWith ("//"))       lines.remove (i);
+        else if (l.startsWith ("## ")) l = l.substring (3);
+        else if (l.startsWith ("# "))  l = l.substring (2).toUpperCase();
+    }
+
+    info.show (Lang::t ("Rechtstexte", "Legal"), lines.joinIntoString ("\n").trim(),
+               Lang::t ("Weiter", "Continue"), then, {}, nullptr, then);
+}
+
 void MainPanel::showRelease (std::function<void()> then)
 {
     // Einmalig: die fertige Version ist da (+ Weitergabe, Support, Spenden)
@@ -2686,29 +2727,38 @@ void MainPanel::showRelease (std::function<void()> then)
 void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
 {
     const auto text = Lang::t (
+        "1.4.9 (Beta)\n"
+        "  \xe2\x80\xa2  Neu: Rechtstexte (Nutzungsbedingungen, Datenschutz, Lizenzen) unter TIPPS > Rechtstexte\n"
+        "  \xe2\x80\xa2  Neu: Abzeichen unter dem Schriftzug zeigt die Phase (Beta)\n"
+        "  \xe2\x80\xa2  Besser: Changelog zeigt die Art der \xc3\x84nderung (Neu, Besser, Fix, Intern)\n"
+        "  \xe2\x80\xa2  Besser: Tipps mit Hinweis auf Claude (KI), Support heisst jetzt Support & Social Media\n\n"
+        "1.4.8 (Beta)\n"
+        "  \xe2\x80\xa2  Besser: Updates werden vor der Installation mit der Pr\xc3\xbc" "fsumme (SHA-256) von GitHub gepr\xc3\xbc" "ft\n\n"
+        "1.4.7 (Beta)\n"
+        "  \xe2\x80\xa2  Neu: Housi-Logo auf dem Pult, bei jedem Zoom scharf\n\n"
         "1.4.6 (Beta)\n"
-        "  \xe2\x80\xa2  Automatische Update-Suche beim Start ist jetzt standardm\xc3\xa4" "ssig aus (einschalten unter Einstellungen > Updates)\n\n"
+        "  \xe2\x80\xa2  Besser: Automatische Update-Suche beim Start ist jetzt standardm\xc3\xa4" "ssig aus (einschalten unter Einstellungen > Updates)\n\n"
         "1.4.5 (Beta)\n"
-        "  \xe2\x80\xa2  Neuer Schriftzug SHUTTERED und neues Icon \xc2\xabSH\xc2\xbb, bunt und bei jedem Zoom scharf\n\n"
+        "  \xe2\x80\xa2  Neu: Schriftzug SHUTTERED und neues Icon \xc2\xabSH\xc2\xbb, bunt und bei jedem Zoom scharf\n\n"
         "1.4.4 (Beta)\n"
-        "  \xe2\x80\xa2  Updates kommen jetzt von github.com/housi666/Shuttered\n\n"
+        "  \xe2\x80\xa2  Besser: Updates kommen jetzt von github.com/housi666/Shuttered\n\n"
         "1.4.3 (Beta)\n"
-        "  \xe2\x80\xa2  Shuttered ist wieder Beta: Neuerungen werden zuerst getestet, Updates funktionieren weiter\n\n"
+        "  \xe2\x80\xa2  Intern: Shuttered ist wieder Beta: Neuerungen werden zuerst getestet, Updates funktionieren weiter\n\n"
         "1.4.2\n"
-        "  \xe2\x80\xa2  Bei 1180 \xc3\x97 680 f\xc3\xbcllt das Pult die ganze H\xc3\xb6" "he, die Preset-Leiste passt sich schmalen Fenstern an\n\n"
+        "  \xe2\x80\xa2  Besser: Bei 1180 \xc3\x97 680 f\xc3\xbcllt das Pult die ganze H\xc3\xb6" "he, die Preset-Leiste passt sich schmalen Fenstern an\n\n"
         "1.4.1\n"
-        "  \xe2\x80\xa2  Zoom wie in RoutedMidi: Mausrad zoomt (\xc3\xbc" "ber Reglern Ctrl + Mausrad), die Oberfl\xc3\xa4" "che f\xc3\xbcllt die ganze Fensterbreite\n"
-        "  \xe2\x80\xa2  Jedes neue Fenster \xc3\xb6" "ffnet in der zuletzt benutzten Gr\xc3\xb6" "sse (beim ersten Start 1180 \xc3\x97 680)\n\n"
+        "  \xe2\x80\xa2  Besser: Zoom wie in RoutedMidi: Mausrad zoomt (\xc3\xbc" "ber Reglern Ctrl + Mausrad), die Oberfl\xc3\xa4" "che f\xc3\xbcllt die ganze Fensterbreite\n"
+        "  \xe2\x80\xa2  Besser: Jedes neue Fenster \xc3\xb6" "ffnet in der zuletzt benutzten Gr\xc3\xb6" "sse (beim ersten Start 1180 \xc3\x97 680)\n\n"
         "1.4.0\n"
-        "  \xe2\x80\xa2  Zoom: Die Oberfl\xc3\xa4" "che passt sich der Fenstergr\xc3\xb6" "sse an, Ctrl + Mausrad in 10-%-Schritten\n"
-        "  \xe2\x80\xa2  Alle Tasten im Glas-Stil von RoutedMidi, farbig, mit Glanzband und Klick-Animation in Cyan\n"
-        "  \xe2\x80\xa2  Mauszeiger im Einstellungsmen\xc3\xbc" " korrigiert\n"
-        "  \xe2\x80\xa2  Fusszeile: Shuttered, Version, Made by Housi, Coded with Claude\n\n"
+        "  \xe2\x80\xa2  Neu: Zoom: Die Oberfl\xc3\xa4" "che passt sich der Fenstergr\xc3\xb6" "sse an, Ctrl + Mausrad in 10-%-Schritten\n"
+        "  \xe2\x80\xa2  Besser: Alle Tasten im Glas-Stil von RoutedMidi, farbig, mit Glanzband und Klick-Animation in Cyan\n"
+        "  \xe2\x80\xa2  Fix: Mauszeiger im Einstellungsmen\xc3\xbc" " korrigiert\n"
+        "  \xe2\x80\xa2  Neu: Fusszeile: Shuttered, Version, Made by Housi, Coded with Claude\n\n"
         "1.3.0\n"
-        "  \xe2\x80\xa2  Neuer Name: Shuttered (Aussehen und Presets unver\xc3\xa4ndert)\n"
-        "  \xe2\x80\xa2  Dateien heissen jetzt Shuttered.exe und Shuttered.vst3, in Reaper \xc2\xabVST3: Shuttered\xc2\xbb\n"
-        "  \xe2\x80\xa2  Presets und Einstellungen werden beim ersten Start automatisch \xc3\xbc" "bernommen\n"
-        "  \xe2\x80\xa2  Installer entfernt das alte \xc2\xabHousi-Shuttered\xc2\xbb vollst\xc3\xa4ndig\n"
+        "  \xe2\x80\xa2  Neu: Name Shuttered (Aussehen und Presets unver\xc3\xa4ndert)\n"
+        "  \xe2\x80\xa2  Besser: Dateien heissen jetzt Shuttered.exe und Shuttered.vst3, in Reaper \xc2\xabVST3: Shuttered\xc2\xbb\n"
+        "  \xe2\x80\xa2  Besser: Presets und Einstellungen werden beim ersten Start automatisch \xc3\xbc" "bernommen\n"
+        "  \xe2\x80\xa2  Besser: Installer entfernt das alte \xc2\xabHousi-Shuttered\xc2\xbb vollst\xc3\xa4ndig\n"
         "  \xe2\x80\xa2  Intern: fortlaufende Build-Nummer statt Zeitstempel\n\n"
         "1.2.1\n"
         "  \xe2\x80\xa2  Test-Update: pr\xc3\xbc" "ft Update-Hinweis, Ladefenster und Installation\n\n"
@@ -2819,29 +2869,38 @@ void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
         "0.1.1\n"
         "  \xe2\x80\xa2  Mischpult-Optik mit LED-Drehkn\xc3\xb6" "pfen, Presets, ziehbare Anzeige\n"
         "  \xe2\x80\xa2  Sync in Notenwerten, BPM-Anzeige, Invert, automatische Versionsnummer",
+        "1.4.9 (Beta)\n"
+        "  \xe2\x80\xa2  New: legal texts (terms of use, privacy, licences) under TIPS > Legal\n"
+        "  \xe2\x80\xa2  New: badge below the lettering shows the phase (beta)\n"
+        "  \xe2\x80\xa2  Improved: changelog shows the type of change (New, Improved, Fix, Internal)\n"
+        "  \xe2\x80\xa2  Improved: tips mention Claude (AI), support is now called Support & social media\n\n"
+        "1.4.8 (Beta)\n"
+        "  \xe2\x80\xa2  Improved: Updates are checked against the checksum (SHA-256) from GitHub before installing\n\n"
+        "1.4.7 (Beta)\n"
+        "  \xe2\x80\xa2  New: Housi logo on the console, sharp at every zoom\n\n"
         "1.4.6 (Beta)\n"
-        "  \xe2\x80\xa2  Automatic update check on start is now off by default (switch on under Settings > Updates)\n\n"
+        "  \xe2\x80\xa2  Improved: Automatic update check on start is now off by default (switch on under Settings > Updates)\n\n"
         "1.4.5 (Beta)\n"
-        "  \xe2\x80\xa2  New SHUTTERED lettering and new \"SH\" icon, colourful and sharp at every zoom\n\n"
+        "  \xe2\x80\xa2  New: SHUTTERED lettering and new \"SH\" icon, colourful and sharp at every zoom\n\n"
         "1.4.4 (Beta)\n"
-        "  \xe2\x80\xa2  Updates now come from github.com/housi666/Shuttered\n\n"
+        "  \xe2\x80\xa2  Improved: Updates now come from github.com/housi666/Shuttered\n\n"
         "1.4.3 (Beta)\n"
-        "  \xe2\x80\xa2  Shuttered is beta again: new features are tested first, updates keep working\n\n"
+        "  \xe2\x80\xa2  Internal: Shuttered is beta again: new features are tested first, updates keep working\n\n"
         "1.4.2\n"
-        "  \xe2\x80\xa2  At 1180 x 680 the console fills the whole height, the preset bar adapts to narrow windows\n\n"
+        "  \xe2\x80\xa2  Improved: At 1180 x 680 the console fills the whole height, the preset bar adapts to narrow windows\n\n"
         "1.4.1\n"
-        "  \xe2\x80\xa2  Zoom like RoutedMidi: the mouse wheel zooms (over knobs Ctrl + mouse wheel), the interface fills the whole window width\n"
-        "  \xe2\x80\xa2  Every new window opens at the last used size (1180 x 680 on first start)\n\n"
+        "  \xe2\x80\xa2  Improved: Zoom like RoutedMidi: the mouse wheel zooms (over knobs Ctrl + mouse wheel), the interface fills the whole window width\n"
+        "  \xe2\x80\xa2  Improved: Every new window opens at the last used size (1180 x 680 on first start)\n\n"
         "1.4.0\n"
-        "  \xe2\x80\xa2  Zoom: the interface fits the window size, Ctrl + mouse wheel in 10 % steps\n"
-        "  \xe2\x80\xa2  All buttons in the RoutedMidi glass style, coloured, with shine band and click animation in cyan\n"
-        "  \xe2\x80\xa2  Mouse cursor in the settings menu fixed\n"
-        "  \xe2\x80\xa2  Footer: Shuttered, version, Made by Housi, Coded with Claude\n\n"
+        "  \xe2\x80\xa2  New: Zoom: the interface fits the window size, Ctrl + mouse wheel in 10 % steps\n"
+        "  \xe2\x80\xa2  Improved: All buttons in the RoutedMidi glass style, coloured, with shine band and click animation in cyan\n"
+        "  \xe2\x80\xa2  Fix: Mouse cursor in the settings menu fixed\n"
+        "  \xe2\x80\xa2  New: Footer: Shuttered, version, Made by Housi, Coded with Claude\n\n"
         "1.3.0\n"
-        "  \xe2\x80\xa2  New name: Shuttered (look and presets unchanged)\n"
-        "  \xe2\x80\xa2  Files are now called Shuttered.exe and Shuttered.vst3, in Reaper \"VST3: Shuttered\"\n"
-        "  \xe2\x80\xa2  Presets and settings are taken over automatically on first start\n"
-        "  \xe2\x80\xa2  Installer completely removes the old \"Housi-Shuttered\"\n"
+        "  \xe2\x80\xa2  New: name Shuttered (look and presets unchanged)\n"
+        "  \xe2\x80\xa2  Improved: Files are now called Shuttered.exe and Shuttered.vst3, in Reaper \"VST3: Shuttered\"\n"
+        "  \xe2\x80\xa2  Improved: Presets and settings are taken over automatically on first start\n"
+        "  \xe2\x80\xa2  Improved: Installer completely removes the old \"Housi-Shuttered\"\n"
         "  \xe2\x80\xa2  Internal: sequential build number instead of timestamp\n\n"
         "1.2.1\n"
         "  \xe2\x80\xa2  Test update: checks update notice, download window and installation\n\n"
@@ -3696,6 +3755,22 @@ void MainPanel::paint (Graphics& g)
         rb.addColour (0.75, Colour (0xff2fc4ff));
         g.setGradientFill (rb);
         g.fillPath (p);
+
+        // Phasen-Abzeichen unter dem Schriftzug (Regelwerk), entfällt in der Phase Release
+        const auto phase = String (HOUSI_PHASE).toUpperCase();
+        if (phase != "RELEASE")
+        {
+            const auto f = UIFont::get (9.5f, UIFont::SemiBold);
+            const auto badge = Rectangle<float> (la.getX(), la.getCentreY() + 16.0f,
+                                                 GlyphArrangement::getStringWidth (f, phase) + 16.0f, 15.0f);
+            g.setColour (ConsoleColours::yellow.withAlpha (0.16f));
+            g.fillRoundedRectangle (badge, 7.5f);
+            g.setColour (ConsoleColours::yellow.withAlpha (0.8f));
+            g.drawRoundedRectangle (badge.reduced (0.5f), 7.0f, 1.0f);
+            g.setColour (ConsoleColours::yellow);
+            g.setFont (f);
+            g.drawText (phase, badge, Justification::centred);
+        }
     }
 
     // Pult-Sektionen mit Carbon
@@ -3738,15 +3813,13 @@ void MainPanel::paint (Graphics& g)
     }
 
     // Housi-Logo auf dem Pult
-    if (housiLogo.isValid())
+    if (housiLogo != nullptr)
     {
         const auto area = Rectangle<int> (sectionMode.getX() + 16, muteButton.getY(),
                                           muteButton.getX() - 8 - (sectionMode.getX() + 16), muteButton.getHeight()).toFloat();
         if (area.getHeight() > 16.0f && area.getWidth() > 20.0f)
         {
-            g.setOpacity (0.85f);
-            g.drawImage (housiLogo, area, RectanglePlacement::centred | RectanglePlacement::onlyReduceInSize);
-            g.setOpacity (1.0f);
+            housiLogo->drawWithin (g, area, RectanglePlacement::centred, 0.85f);
         }
     }
 }

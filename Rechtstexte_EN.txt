@@ -1,0 +1,42 @@
+Shuttered v1.4.9 · Build 45 · 2026-12-30 · Rechtstexte im Programm, Englisch (UTF-8, wird beim Build eingebettet)
+// ENTWURF von Claude, kein Rechtsrat. Übersetzung von Rechtstexte.txt, Aufbau gleich.
+
+# Terms of use
+As of 30 December 2026 (draft, beta)
+
+## Free of charge
+Shuttered is free and may be shared. The official source is GitHub (github.com/housi666/Shuttered). No responsibility is accepted for files from other sources.
+
+## No warranty
+The software is provided as is, without any warranty that it is free of errors or fit for a particular purpose. Errors may occur during the beta phase. Back up your projects regularly and always start at a low volume. Use is at your own risk, to the extent permitted by law.
+
+## Made with AI
+This tool was created with Claude (AI).
+
+## Trademarks
+REAPER is a trademark of Cockos. VST is a trademark of Steinberg Media Technologies GmbH. Shuttered is not affiliated with these companies.
+
+# Privacy
+
+## No data collection
+Shuttered does not collect personal data and has no advertising, no tracking and no user account.
+
+## Local data
+Settings and your own presets are stored only on your computer in the folder %APPDATA%\Shuttered. Reaper saves the plugin values in your project.
+
+## Connection to GitHub
+Only when you check for an update or switch on the automatic check does Shuttered ask GitHub (api.github.com) for the latest version. When you install an update, the setup file is downloaded from GitHub. For technical reasons GitHub sees your IP address. GitHub's privacy policy applies.
+
+## Links
+The buttons for Instagram, TikTok and Bandcamp open your browser. From there the terms of those services apply.
+
+# Licences
+
+## JUCE
+Shuttered was built with the JUCE framework (juce.com). The JUCE licence terms apply.
+
+## VST3
+The plugin uses the VST3 SDK by Steinberg.
+
+## Fonts
+Inter (The Inter Project Authors) is licensed under the SIL Open Font License 1.1. The lettering and icon use shapes from the font Hypik by Matt Cole Wilson (mattcolewilson.com/resources), free for personal and commercial use.

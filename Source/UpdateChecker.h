@@ -1,8 +1,9 @@
-// Shuttered v1.4.6 · Build 42 · 2026-12-25
+// Shuttered v1.4.9 · Build 45 · 2026-12-30
 #pragma once
 
 #include <juce_core/juce_core.h>
 #include <juce_events/juce_events.h>
+#include <juce_cryptography/juce_cryptography.h>
 #include <functional>
 #include <atomic>
 #include <memory>
@@ -24,8 +25,21 @@ public:
         juce::String pageUrl;  // Download-Seite
         juce::String assetUrl; // direkter Download des Installers (.exe)
         juce::String assetName;
+        juce::String sha256;   // Prüfsumme des Installers laut GitHub ("digest"), leer = unbekannt
         juce::int64 assetSize = 0;
     };
+
+    // Version aus dem Setup-Dateinamen, z. B. "Shuttered-Setup-v1.4.8-Build44.exe" -> "1.4.8".
+    // Leer, wenn der Name keine Version mit "-v" enthält.
+    static juce::String versionFromFileName (const juce::String& name)
+    {
+        const int at = name.indexOfIgnoreCase ("-v");
+        if (at < 0)
+            return {};
+        const auto ver = name.substring (at + 2).upToFirstOccurrenceOf ("-", false, false)
+                                                 .upToFirstOccurrenceOf (".exe", false, true);
+        return (ver.containsOnly ("0123456789.") && ver.contains (".")) ? ver : juce::String();
+    }
 
     UpdateChecker() : juce::Thread ("Shuttered Update") {}
     ~UpdateChecker() override { stopThread (8000); }
@@ -143,18 +157,33 @@ private:
                 return false;
             };
 
+            // Regelwerk P29: Version aus dem Setup-Dateinamen, sonst aus dem Tag.
+            // Liegen mehrere Setups im Release, gilt das mit der höchsten Version im Namen.
+            juce::String best;
             for (auto& a : *assets)
             {
                 const auto name = a.getProperty ("name", {}).toString();
                 const auto link = a.getProperty ("browser_download_url", {}).toString();
-                if (name.endsWithIgnoreCase (".exe") && isAllowed (link))
-                {
-                    r.assetName = name;
-                    r.assetUrl  = link;
-                    r.assetSize = (juce::int64) a.getProperty ("size", 0);
-                    break;
-                }
+                if (! name.endsWithIgnoreCase (".exe") || ! isAllowed (link))
+                    continue;
+
+                const auto ver = versionFromFileName (name);
+                const bool take = r.assetUrl.isEmpty()                                   // erstes Setup als Rückfall
+                               || (ver.isNotEmpty() && (best.isEmpty() || compareVersions (ver, best) > 0));
+                if (! take)
+                    continue;
+
+                if (ver.isNotEmpty())
+                    best = ver;
+                r.assetName = name;
+                r.assetUrl  = link;
+                r.assetSize = (juce::int64) a.getProperty ("size", 0);
+                const auto digest = a.getProperty ("digest", {}).toString().trim();
+                r.sha256 = digest.startsWithIgnoreCase ("sha256:") ? digest.substring (7).trim() : juce::String();
             }
+
+            if (best.isNotEmpty())
+                r.latest = best;
         }
 
         r.status = compareVersions (r.latest, current) > 0 ? Result::NewVersion : Result::UpToDate;
@@ -178,15 +207,18 @@ class UpdateDownloader : private juce::URL::DownloadTaskListener
 {
 public:
     std::function<void (juce::int64 done, juce::int64 total)> onProgress;
-    std::function<void (bool ok, juce::File file)> onFinished;
+    // hashWrong = Datei geladen, aber die SHA-256-Prüfsumme stimmt nicht (Datei wird verworfen)
+    std::function<void (bool ok, juce::File file, bool hashWrong)> onFinished;
 
     ~UpdateDownloader() override { cancel(); }
 
-    void start (const juce::String& url, const juce::String& fileName, juce::int64 expectedSize)
+    void start (const juce::String& url, const juce::String& fileName, juce::int64 expectedSize, const juce::String& expectedSha256)
     {
         cancel();
         alive = std::make_shared<std::atomic<bool>> (true);
         expected = expectedSize;
+        expectedSha = expectedSha256.trim();
+        done = false;
 
         target = juce::File::getSpecialLocation (juce::File::tempDirectory)
                      .getChildFile ("Shuttered-Update")
@@ -200,7 +232,7 @@ public:
         task = juce::URL (url).downloadToFile (target, options);
 
         if (task == nullptr)
-            post (false);
+            post (false, false);
     }
 
     void cancel()
@@ -211,8 +243,6 @@ public:
         if (! done && target != juce::File())
             target.deleteFile();
     }
-
-    bool isRunning() const { return task != nullptr && ! task->isFinished(); }
 
 private:
     void progress (juce::URL::DownloadTask*, juce::int64 bytes, juce::int64 total) override
@@ -229,22 +259,35 @@ private:
                   && (t->statusCode() == 0 || t->statusCode() == 200)
                   && target.existsAsFile()
                   && (expected <= 0 || target.getSize() == expected);
-        post (ok);
+
+        // Regelwerk P29: installiert wird nur mit geprüfter SHA-256-Summe
+        bool hashWrong = false;
+        if (ok)
+        {
+            juce::FileInputStream fis (target);
+            const auto hash = fis.openedOk() ? juce::SHA256 (fis).toHexString() : juce::String();
+            if (expectedSha.isEmpty() || ! hash.equalsIgnoreCase (expectedSha))
+            {
+                ok = false;
+                hashWrong = true;
+            }
+        }
+        post (ok, hashWrong);
     }
 
-    void post (bool ok)
+    void post (bool ok, bool hashWrong)
     {
         auto flag = alive;
         auto cb = onFinished;
         auto file = target;
-        juce::MessageManager::callAsync ([this, flag, cb, ok, file]
+        juce::MessageManager::callAsync ([this, flag, cb, ok, hashWrong, file]
         {
             if (flag == nullptr || ! flag->load())
                 return;
             done = ok;
             if (! ok)
                 file.deleteFile();
-            if (cb) cb (ok, file);
+            if (cb) cb (ok, file, hashWrong);
         });
     }
 
@@ -252,5 +295,6 @@ private:
     std::shared_ptr<std::atomic<bool>> alive;
     juce::File target;
     juce::int64 expected = 0;
+    juce::String expectedSha;
     bool done = false;
 };

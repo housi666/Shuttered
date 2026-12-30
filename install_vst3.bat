@@ -1,4 +1,4 @@
-@rem Shuttered v1.4.6 · Build 42 · 2026-12-25
+@rem Shuttered v1.4.9 · Build 45 · 2026-12-30
 @echo off
 cd /d "%~dp0"
 set DEST=%CommonProgramFiles%\VST3

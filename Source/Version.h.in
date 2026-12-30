@@ -1,4 +1,4 @@
-// Shuttered v1.4.6 · Build 42 · 2026-12-25
+// Shuttered v1.4.9 · Build 45 · 2026-12-30
 #pragma once
 // Automatisch von CMake erzeugt - nicht von Hand bearbeiten.
 #define HOUSI_VERSION       "@PROJECT_VERSION@"

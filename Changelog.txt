@@ -1,4 +1,4 @@
-Shuttered v1.4.6 · Build 42 · 2026-12-25
+Shuttered v1.4.9 · Build 45 · 2026-12-30
 
 SHUTTERED – CHANGELOG
 Neueste Version zuerst. Zeiten = Schweizer Zeit
@@ -7,6 +7,20 @@ Hinweis: Build-Nummern werden ab v1.3.0 fortlaufend gezählt (Build 31 = 31. Ver
 Frühere Builds hatten Zeitstempel; unbekannte Angaben stehen als "-".
 
 ** BETA **
+v1.4.9 · Build 45 · 30.12.2026 15:32
+- Neu: Rechtstexte (Nutzungsbedingungen, Datenschutz, Lizenzen) unter TIPPS > Rechtstexte, Deutsch und Englisch (Entwurf, Prüfung durch Housi offen)
+- Neu: Phasen-Abzeichen (BETA) unter dem Schriftzug, entfällt in der Phase Release
+- Besser: Changelog im Programm zeigt ab 1.3.0 die Art der Änderung (Neu, Besser, Fix, Intern)
+- Besser: Tipps mit Hinweis «Dieses Tool wurde mit Claude (KI) erstellt», Support heisst jetzt «Support & Social Media»
+
+v1.4.8 · Build 44 · 25.12.2026 11:25
+- Update-Funktion nach Regelwerk P29: Die Version kommt aus dem Setup-Dateinamen (Shuttered-Setup-vX.Y.Z-BuildN.exe), nur falls keiner passt aus dem Tag. Liegen mehrere Setups im Release, gilt das neueste
+- Vor der Installation wird die SHA-256-Prüfsumme mit der von GitHub verglichen. Stimmt sie nicht, wird die Datei verworfen. Ohne Prüfsumme auf GitHub führt der Knopf zur Download-Seite
+
+v1.4.7 · Build 43 · 25.12.2026 11:11
+- Neues Housi-Logo auf dem Pult (links neben MUTE), als Vektor und bei jedem Zoom scharf
+- Intern: unbenutzten Code entfernt (Meldungsfenster ohne Aufruf, isRunning, getFolder, Lang::code, Farbe screenBg)
+
 v1.4.6 · Build 42 · 25.12.2026 09:41
 - Automatische Update-Suche beim Start ist jetzt standardmässig aus (Regelwerk P29), einschalten unter Einstellungen > Updates
 - Wer die Suche schon selbst ein- oder ausgeschaltet hat, behält seine Wahl
@@ -130,6 +144,20 @@ v0.12.1 · Build - · -
 - SYNC KNOBS pro Modus getrennt gespeichert (mit und ohne Sync)
 
 ** BETA **
+v1.4.9 · Build 45 · 30.12.2026 15:32
+- Neu: Rechtstexte (Nutzungsbedingungen, Datenschutz, Lizenzen) unter TIPPS > Rechtstexte, Deutsch und Englisch (Entwurf, Prüfung durch Housi offen)
+- Neu: Phasen-Abzeichen (BETA) unter dem Schriftzug, entfällt in der Phase Release
+- Besser: Changelog im Programm zeigt ab 1.3.0 die Art der Änderung (Neu, Besser, Fix, Intern)
+- Besser: Tipps mit Hinweis «Dieses Tool wurde mit Claude (KI) erstellt», Support heisst jetzt «Support & Social Media»
+
+v1.4.8 · Build 44 · 25.12.2026 11:25
+- Update-Funktion nach Regelwerk P29: Die Version kommt aus dem Setup-Dateinamen (Shuttered-Setup-vX.Y.Z-BuildN.exe), nur falls keiner passt aus dem Tag. Liegen mehrere Setups im Release, gilt das neueste
+- Vor der Installation wird die SHA-256-Prüfsumme mit der von GitHub verglichen. Stimmt sie nicht, wird die Datei verworfen. Ohne Prüfsumme auf GitHub führt der Knopf zur Download-Seite
+
+v1.4.7 · Build 43 · 25.12.2026 11:11
+- Neues Housi-Logo auf dem Pult (links neben MUTE), als Vektor und bei jedem Zoom scharf
+- Intern: unbenutzten Code entfernt (Meldungsfenster ohne Aufruf, isRunning, getFolder, Lang::code, Farbe screenBg)
+
 v1.4.6 · Build 42 · 25.12.2026 09:41
 - Automatische Update-Suche beim Start ist jetzt standardmässig aus (Regelwerk P29), einschalten unter Einstellungen > Updates
 - Wer die Suche schon selbst ein- oder ausgeschaltet hat, behält seine Wahl

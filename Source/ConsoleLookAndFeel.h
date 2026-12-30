@@ -1,4 +1,4 @@
-// Shuttered v1.4.6 · Build 42 · 2026-12-25
+// Shuttered v1.4.9 · Build 45 · 2026-12-30
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -18,7 +18,6 @@ namespace ConsoleColours
     const juce::Colour text       (0xffeef1f6);
     const juce::Colour textDim    (0xff9aa3b2);
     const juce::Colour silk       (0xffb8bdc6);
-    const juce::Colour screenBg   (0xff0b0f17);
     const juce::Colour card       (0xff131a26);
     const juce::Colour cardLine   (0x14ffffff);
     const juce::Colour panel      (0xff26282d);

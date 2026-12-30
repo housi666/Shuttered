@@ -1,4 +1,4 @@
-// Shuttered v1.4.6 · Build 42 · 2026-12-25
+// Shuttered v1.4.9 · Build 45 · 2026-12-30
 #pragma once
 
 #include <juce_data_structures/juce_data_structures.h>
@@ -77,7 +77,6 @@ namespace Lang
         f.saveIfNeeded();
     }
 
-    inline juce::String code() { return current() == DE ? "DE" : "EN"; }
     inline bool isGerman() { return current() == DE; }
 
     // Sprache wieder wie Windows (gespeicherte Wahl löschen)

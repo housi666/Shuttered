@@ -1,4 +1,4 @@
-Shuttered v1.4.6 · Build 42 · 2026-12-25 · CLAUDE.md
+Shuttered v1.4.9 · Build 45 · 2026-12-30 · CLAUDE.md
 
 # Shuttered
 
@@ -7,11 +7,12 @@ Kostenlos, darf weitergegeben werden. Verteilung über GitHub Releases. Ein Laie
 Gemeinsame Regeln: ..\CLAUDE.md
 
 ## Stand
-- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.6 · Build 42. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F9, F10, F12, F13, F15 bis F17): zuerst lesen.
-- Build 42 ist lokal zu testen (Update-Suche standardmässig aus, App-Name, neuer Schriftzug und Icon in Hypik, Mauszeiger, glasige Tasten, Zoom wie RoutedMidi, Preset-Leiste bei schmalem Fenster).
+- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.9 · Build 45. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F9, F10, F12, F13, F16 bis F19): zuerst lesen.
+- Build 45 ist lokal zu testen (Rechtstexte, Phasen-Abzeichen, Update: Version aus Dateiname, SHA-256-Prüfung, Update-Suche standardmässig aus, App-Name, neuer Schriftzug und Icon in Hypik, Mauszeiger, glasige Tasten, Zoom wie RoutedMidi, Preset-Leiste bei schmalem Fenster).
 
 ## Dateien
 - RoadMap.txt, Changelog.txt, ANLEITUNG.txt
+- Rechtstexte.txt, Rechtstexte_EN.txt: Texte im Fenster TIPPS > Rechtstexte, beim Build eingebettet (beide Sprachen zusammen ändern)
 - CMakeLists.txt: Version (project(HousiShutter VERSION ...)), HOUSI_PHASE, HOUSI_BUILD, HOUSI_GITHUB_REPO
 - build.bat: baut, sammelt in „fertig“, erstellt den Installer (installer\HousiShutter.iss)
 - Source\ConsoleLookAndFeel.h: Quelle der Carbon-Werte

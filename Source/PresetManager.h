@@ -1,4 +1,4 @@
-// Shuttered v1.4.6 · Build 42 · 2026-12-25
+// Shuttered v1.4.9 · Build 45 · 2026-12-30
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -31,7 +31,6 @@ public:
 
     void restoreAfterStateLoad (const juce::String& name);
 
-    juce::File getFolder() const { return folder; }
     static juce::String sanitise (const juce::String& name);
 
     // Werks-Presets sind geschützt (nicht überschreiben, umbenennen, löschen)

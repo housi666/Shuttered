@@ -1,4 +1,4 @@
-<!-- Shuttered v1.4.6 · Build 42 · 2026-12-25 -->
+<!-- Shuttered v1.4.9 · Build 45 · 2026-12-30 -->
 # Shuttered
 
 Rhythmisches Gate (Shutter) als VST3-Plugin und Standalone-App für Windows, gemacht für Reaper.
