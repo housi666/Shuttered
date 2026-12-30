@@ -16,7 +16,7 @@ FAHRPLAN
   [x] 1.4.9  Grundfunktionen nach Regelwerk: Rechtstexte, Phasen-Abzeichen, Changelog-Typen, KI-Hinweis, Support & Social Media
   [x] Code 1.4.9 hochgeladen (Claude, auf Anweisung von Housi, 30.12.2026)
   [x] Build 45 mit build.bat gebaut (Claude, auf Anweisung von Housi, 30.12.2026)
-  [ ] Build 46 in Reaper und Installer testen, Fehler melden
+  [x] Build 46 in Reaper und Installer getestet (Housi, 30.12.2026)
   [x] Beta-Release v1.4.9 auf GitHub (Claude, auf Anweisung von Housi, 30.12.2026; normales Release, nicht "Pre-release")
   [x] 1.4.10 Installer: Auswahl am Schluss (Schliessen, DAW, Standalone), keine Nachfrage zum Aufräumen mehr
   [x] Code 1.4.10 hochgeladen, Beta-Release v1.4.10 auf GitHub (Claude, auf Anweisung von Housi, 30.12.2026)
@@ -42,19 +42,7 @@ OFFEN
   F9  Mauszeiger als Grundstein für andere Projekte ins Regelwerk (Projektvorlage) aufnehmen: erst nach dem Test von F7, dann als Vorschlag
   F10 Zoom 1.4.1/1.4.2 testen: Mausrad auf freier Fläche zoomt, über Reglern und Tempo-Drehrad dreht es den Wert (dort Ctrl + Mausrad), ein neues Fenster öffnet in der zuletzt benutzten Grösse (Plugin und App). Bei 1180 x 680 kein Rand mehr, Preset-Leiste lesbar (Deutsch und Englisch) (C)
   F12 Umlaute: In den Quelltext-Kommentaren, in build.bat und im Installer (.iss) stehen noch ae/oe/ue. Bewusst nicht geändert (Zeichensatz-Risiko bei Batch und Compiler), nur bei Bedarf und nach Test (C)
-  F13 Aufräumen (Ordnerprüfung 29.11.2026), von Housi zu löschen (C):
-      - Ordner "loeschen" mit ZU_LOESCHEN.txt (Zwischenordner, Liste steht jetzt hier)
-      - Housi-Shuttered_entfernen.bat (ersetzt durch Shuttered_entfernen.bat)
-      - build_log.txt (altes Bau-Protokoll vom 22.11.)
-      - Resources\LogoShutter_alt_SHUTTER.png und Resources\LogoShutter.png (alte Schriftzüge, seit 1.4.5 nicht mehr verwendet)
-      - Releases\Release-Notes-1.4.0.md (ersetzt durch Release-Notes-v1.4.0.md)
-      - "Shutter Audio-Plugin auf Leiterplatte.png" (2 MB, nirgends verwendet, nur falls nicht mehr gebraucht)
-      - Nicht im Programm verwendet, nur falls nicht als Vorlage gebraucht: Resources\LogoShutterOrnament.png,
-        Resources\Housi Logo Schwarz.svg, Resources\Housi Logo Weiss.svg, Resources\HousiLogoWhite.png (altes Housi-Logo, seit 1.4.7 ersetzt durch HousiLogo.svg). Resources\icon_SH.svg (Vorlage des alten Icons in Over There, ersetzt durch Resources\ShutteredIcon_SH.svg)
-  F16 .github\workflows\build.yml: baut bei jedem Push auf GitHub (Installer als Artefakt "HousiShutter-Setup"). Keine Kopfzeile. Klären, ob noch gebraucht. Läuft ab dem ersten Hochladen mit GitHub Desktop bei jedem Push (C)
-  F17 GitHub Desktop: Repo umbenannt, Remote origin = https://github.com/housi666/Shuttered.git eingetragen, der alte GitHub-Verlauf
-      (nur README) ist zusammengeführt, die 10 Tags bleiben. Offen, von Housi: in GitHub Desktop "Push origin" klicken (C)
-      Hinweis: Auf GitHub gibt es zwei Tags mit Tippfehler: v.1.1.1 und v0.1.4.0. Nur aufräumen, wenn kein Release daran hängt (C)
+  F13 "Shutter Audio-Plugin auf Leiterplatte.png" (2 MB) wird nirgends verwendet, bleibt vorerst (Housi, 30.12.2026)
   F18 Rechtstexte.txt und Rechtstexte_EN.txt sind Entwürfe von Claude, kein Rechtsrat: vor dem nächsten Release prüfen (C)
   F19 Herkunft und Lizenz der Mauszeiger (Resources\Cursors, 5 SVG) sind nirgends dokumentiert: klären und in den Rechtstexten ergänzen (C)
 
@@ -75,6 +63,8 @@ ERLEDIGT
   - F7 Mauszeiger im Einstellungsmenü korrigiert (1.4.0, Test ausstehend)
   - F5/F8 Tasten glasig mit Glanz-Animation, Klick-Animation (1.4.0, Test ausstehend)
   Klein
+  - F16/F17 GitHub aufgeräumt: automatischer Build (build.yml) entfernt, 11 alte Tags ohne Release gelöscht (v1.4.0 und älter), Repo-Beschreibung ergänzt, Titel des Release 1.4.5 mit Versionsnummer, README zur Update-Suche berichtigt (Claude, auf Anweisung von Housi, 30.12.2026)
+  - Projektordner aufgeräumt: alte Logos, altes Icon, alte Entfernen-Datei, doppelte Release-Notes 1.4.0, 3 alte Installer und Ordner "loeschen" im Papierkorb (Claude, auf Anweisung von Housi, 30.12.2026)
   - F20 Entschieden (Housi, 30.12.2026): Shuttered lädt das Setup weiterhin selbst, nicht über den Browser. Bekanntes Risiko: Windows-Sicherheit kann es in Reaper sperren (bei Drummed am 13.12.2026 passiert)
   - Unbenutzten Code entfernt: showMessage, isRunning, getFolder, Lang::code, Farbe screenBg (1.4.7, Build 43, 25.12.2026)
   - Automatische Update-Suche beim Start standardmässig aus, nach Regelwerk P29 (1.4.6, Build 42, 25.12.2026). Eigene Einstellung bleibt erhalten. (C) Regelwerk E15 korrigiert und X22 (Zoom-Abweichung) ergänzt (25.12.2026)

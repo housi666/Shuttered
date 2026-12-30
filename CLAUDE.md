@@ -7,8 +7,8 @@ Kostenlos, darf weitergegeben werden. Verteilung über GitHub Releases. Ein Laie
 Gemeinsame Regeln: ..\CLAUDE.md
 
 ## Stand
-- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.10 · Build 46. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F9, F10, F12, F13, F16 bis F19): zuerst lesen.
-- Build 46 ist lokal zu testen (Installer mit Auswahl am Schluss, Rechtstexte, Phasen-Abzeichen, Update: Version aus Dateiname, SHA-256-Prüfung, Update-Suche standardmässig aus, App-Name, neuer Schriftzug und Icon in Hypik, Mauszeiger, glasige Tasten, Zoom wie RoutedMidi, Preset-Leiste bei schmalem Fenster).
+- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.10 · Build 46. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F9, F10, F12, F13, F18, F19): zuerst lesen.
+- Build 46 ist von Housi getestet (30.12.2026) und als Release v1.4.10 auf GitHub.
 
 ## Dateien
 - RoadMap.txt, Changelog.txt, ANLEITUNG.txt

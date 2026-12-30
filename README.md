@@ -6,7 +6,7 @@ Früher «Housi-Shuttered». Kostenlos, darf gerne weitergegeben werden.
 
 ## Download
 Den Installer gibt es unter [Releases](https://github.com/housi666/Shuttered/releases/latest).
-Updates findet die App selbst (Einstellungen > Updates).
+Nach Updates suchen: in der App unter Einstellungen > Updates. Die automatische Suche ist standardmässig aus und lässt sich dort einschalten.
 
 ## Bauen
 Windows, Visual Studio, CMake und Inno Setup. `build.bat` baut App, Plugin und Installer und legt alles in den Ordner `fertig`.
