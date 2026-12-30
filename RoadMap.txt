@@ -28,7 +28,6 @@ EIGENE EINTRÄGE
   Wichtig
 
   Mittel
-  - App-Name auf Shuttered umstellen (im Code umgesetzt, Test ausstehend)
   - Zoom und Startgrösse beim Öffnen exakt wie in RoutedMidi (umgesetzt in 1.4.1, Test ausstehend)
 
   Optional
@@ -39,14 +38,12 @@ EIGENE EINTRÄGE
 
 OFFEN
   F1  Reaper öffnet sich bei Auswahl in der Installation: prüfen und sicherstellen (Wichtig)
-  F2  App-Name Shuttered im Build testen
-  F3  Schriftzug SHUTTERED und Icon «SH» (Hypik, bunt, ab 1.4.5) im Build prüfen: Schriftzug oben links auf dem Pult, Icon in Taskleiste, Startmenü und Reaper
   F9  Mauszeiger als Grundstein für andere Projekte ins Regelwerk (Projektvorlage) aufnehmen: erst nach dem Test von F7, dann als Vorschlag
   F10 Zoom 1.4.1/1.4.2 testen: Mausrad auf freier Fläche zoomt, über Reglern und Tempo-Drehrad dreht es den Wert (dort Ctrl + Mausrad), ein neues Fenster öffnet in der zuletzt benutzten Grösse (Plugin und App). Bei 1180 x 680 kein Rand mehr, Preset-Leiste lesbar (Deutsch und Englisch) (C)
   F12 Umlaute: In den Quelltext-Kommentaren, in build.bat und im Installer (.iss) stehen noch ae/oe/ue. Bewusst nicht geändert (Zeichensatz-Risiko bei Batch und Compiler), nur bei Bedarf und nach Test (C)
   F13 "Shutter Audio-Plugin auf Leiterplatte.png" (2 MB) wird nirgends verwendet, bleibt vorerst (Housi, 30.12.2026)
   F18 Rechtstexte.txt und Rechtstexte_EN.txt sind Entwürfe von Claude, kein Rechtsrat: vor dem nächsten Release prüfen (C)
-  F19 Herkunft und Lizenz der Mauszeiger (Resources\Cursors, 5 SVG) sind nirgends dokumentiert: klären und in den Rechtstexten ergänzen (C)
+  F19 Herkunft und Lizenz der jetzigen Mauszeiger (Resources\Cursors, 5 SVG) sind unbekannt. Eigene, neu gezeichnete Zeiger liegen in Claude Plugins\Cursors, gleiche Klickpunkte. Zeigende Hand in zwei Varianten zur Auswahl: hand_point.svg (Zeigefinger) und hand_point_middle.svg (Mittelfinger), gleicher Stil. Evtl. einbauen, Entscheid Housi (C)
 
 ZUKUNFT
   -
@@ -65,6 +62,9 @@ ERLEDIGT
   - F7 Mauszeiger im Einstellungsmenü korrigiert (1.4.0, Test ausstehend)
   - F5/F8 Tasten glasig mit Glanz-Animation, Klick-Animation (1.4.0, Test ausstehend)
   Klein
+  - build.bat (Rules P60): leert "fertig" nicht mehr, ersetzt nur App und Plugin, legt alte Setups nach erfolgreichem Installer in den Papierkorb. Mit Wegwerf-Dateien getestet, noch kein echter Build damit (30.12.2026 18:26)
+  - veroeffentlichen.ps1 (Rules P60): prüft, veröffentlicht, vergleicht SHA-256, löscht erst danach ältere Releases, mit Probelauf. Getestet mit Probelauf und nachgemachtem GitHub, noch nie echt benutzt (30.12.2026 18:24)
+  - F2/F3 App-Name Shuttered und Schriftzug in Hypik von Housi bestätigt (30.12.2026)
   - Hypik-Hinweis nach Rules P59 in Rechtstexten (DE/EN) und README, CLAUDE.md auf Repo Claude-Rules umgestellt (1.4.11, Build 47, 30.12.2026 17:55)
   - F16/F17 GitHub aufgeräumt: automatischer Build (build.yml) entfernt, 11 alte Tags ohne Release gelöscht (v1.4.0 und älter), Repo-Beschreibung ergänzt, Titel des Release 1.4.5 mit Versionsnummer, README zur Update-Suche berichtigt (Claude, auf Anweisung von Housi, 30.12.2026)
   - Projektordner aufgeräumt: alte Logos, altes Icon, alte Entfernen-Datei, doppelte Release-Notes 1.4.0, 3 alte Installer und Ordner "loeschen" im Papierkorb (Claude, auf Anweisung von Housi, 30.12.2026)

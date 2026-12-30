@@ -60,10 +60,14 @@ echo.
 echo Schritt 3/3: Dateien in "fertig" sammeln...
 
 set "OUT=build\HousiShutter_artefacts\Release"
-if exist fertig rmdir /s /q fertig
-mkdir fertig
+rem     Nur die eigenen Build-Ergebnisse ersetzen, alles andere in "fertig" bleibt liegen
+if not exist fertig mkdir fertig
+if exist "fertig\Shuttered.vst3" rmdir /s /q "fertig\Shuttered.vst3"
+if exist "fertig\Shuttered.vst3" goto kopierfehler
 xcopy /e /i /y /q "%OUT%\VST3\Shuttered.vst3" "fertig\Shuttered.vst3" >nul
+if errorlevel 1 goto kopierfehler
 copy /y "%OUT%\Standalone\Shuttered.exe" "fertig\" >nul
+if errorlevel 1 goto kopierfehler
 
 set /p VER=<build\version.txt
 set /p PHASE=<build\phase.txt
@@ -80,7 +84,19 @@ echo Installer wird erstellt...
 if exist installer\Output rmdir /s /q installer\Output
 "%ISCC%" /Q "/DAppVersion=%VER%" "/DAppBuild=%BLD%" installer\HousiShutter.iss
 if errorlevel 1 goto installerfehler
-copy /y "installer\Output\*.exe" "fertig\" >nul
+
+rem --- Alte Setups in "fertig" in den Papierkorb (Rules P60), erst jetzt, wo das neue da ist ---
+rem     Geht das nicht (z. B. Papierkorb ausgeschaltet), bleibt das alte Setup liegen. Nie endgueltig loeschen.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $alt=@(Get-ChildItem -LiteralPath 'fertig' -Filter 'Shuttered-Setup-*.exe' -File); if($alt.Count -eq 0){exit 0}; try{ $id=[regex]::Match((Get-Volume -DriveLetter $alt[0].FullName.Substring(0,1)).UniqueId,'\{.+\}').Value; $k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume\'+$id; if((New-Object IO.DriveInfo $alt[0].FullName).DriveType -ne 'Fixed' -or -not $id){throw 'kein Papierkorb auf diesem Laufwerk'}; if((Get-ItemProperty -LiteralPath $k -ErrorAction SilentlyContinue).NukeOnDelete -eq 1){throw 'Papierkorb ist ausgeschaltet'}; Add-Type -AssemblyName Microsoft.VisualBasic; foreach($f in $alt){ [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($f.FullName,'OnlyErrorDialogs','SendToRecycleBin'); Write-Host ('Altes Setup in den Papierkorb gelegt: '+$f.Name) } } catch { Write-Host ('Hinweis: Altes Setup bleibt in fertig liegen: '+$_.Exception.Message); exit 1 }"
+
+set "NEU=Shuttered-Setup-v%VER%-Build%BLD%.exe"
+if exist "fertig\%NEU%" (
+  echo Hinweis: "fertig\%NEU%" gibt es noch und wird nicht ueberschrieben.
+  echo Das neue Setup liegt in installer\Output.
+  goto ende
+)
+copy /y "installer\Output\%NEU%" "fertig\" >nul
+if errorlevel 1 goto kopierfehler
 goto ende
 
 :keininstaller
@@ -99,6 +115,12 @@ echo.
 start "" "%cd%\fertig"
 pause
 exit /b 0
+
+:kopierfehler
+echo.
+echo FEHLER: Dateien in "fertig" konnten nicht ersetzt werden. Laeuft Shuttered noch von dort?
+pause
+exit /b 1
 
 :fehler
 echo.

@@ -7,7 +7,7 @@ Kostenlos, darf weitergegeben werden. Verteilung über GitHub Releases. Ein Laie
 Gemeinsame Rules: Repo Claude-Rules, %USERPROFILE%\Documents\GitHub\Claude-Rules\CLAUDE.md (allgemein) und Plugins\CLAUDE.md (Plugins). ..\CLAUDE.md verweist nur noch dorthin.
 
 ## Stand
-- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.11 · Build 47. Offene Punkte stehen in RoadMap.txt (F1, F2, F3, F9, F10, F12, F13, F18, F19): zuerst lesen.
+- Beta-Phase (seit 29.11.2026 wieder, vorher Release), aktuell v1.4.11 · Build 47. Offene Punkte stehen in RoadMap.txt (F1, F9, F10, F12, F13, F18, F19): zuerst lesen.
 - Build 46 ist von Housi getestet (30.12.2026) und als Release v1.4.10 auf GitHub.
 - Build 47 (Schrift-Hinweis nach Rules P59) ist als Release v1.4.11 auf GitHub (30.12.2026).
 
@@ -16,6 +16,7 @@ Gemeinsame Rules: Repo Claude-Rules, %USERPROFILE%\Documents\GitHub\Claude-Rules
 - Rechtstexte.txt, Rechtstexte_EN.txt: Texte im Fenster TIPPS > Rechtstexte, beim Build eingebettet (beide Sprachen zusammen ändern)
 - CMakeLists.txt: Version (project(HousiShutter VERSION ...)), HOUSI_PHASE, HOUSI_BUILD, HOUSI_GITHUB_REPO
 - build.bat: baut, sammelt in „fertig“, erstellt den Installer (installer\HousiShutter.iss)
+- veroeffentlichen.ps1: legt das GitHub-Release an und löscht danach ältere (neuestes und vorletztes bleiben, Tags immer, Rules P60). Zuerst mit -Probelauf, echt nur auf Anweisung von Housi.
 - Source\ConsoleLookAndFeel.h: Quelle der Carbon-Werte
 
 ## Versionsregel
@@ -33,6 +34,6 @@ Gemeinsame Rules: Repo Claude-Rules, %USERPROFILE%\Documents\GitHub\Claude-Rules
   Abweichung X31 (28.11.2026): über Reglern und Tempo-Drehrad dreht das Mausrad den Wert, dort zoomt Ctrl + Mausrad.
   Entwurf: Höhe 690, Mindestbreite 1180, Breite sonst frei (RoutedMidi: 680/780). Unter 1320 Breite wird die Preset-Leiste
   stufenweise enger (Schrift 13 bis 10.5, Abstände, Preset-Auswahl), damit das Pult bei 1180 × 680 die ganze Höhe füllt (28.11.2026).
-- Achtung: build.bat löscht den Ordner „fertig“ jedes Mal komplett. Dort nichts Eigenes ablegen.
+- build.bat ersetzt in „fertig“ nur Shuttered.exe und Shuttered.vst3 und legt alte Shuttered-Setup-*.exe in den Papierkorb (seit 30.12.2026, Rules P60). Anderes bleibt liegen. build und installer\Output werden ersetzt.
 - Git: lokales Repository (GitHub Desktop, Zweig main). .gitignore hält build, fertig, installer\Output und alle .exe draussen.
   Commit, Push und GitHub-Release macht Claude, aber nur auf ausdrückliche Anweisung von Housi (seit 30.12.2026, vorher Housi selbst). GitHub-Releases nie als "Pre-release" markieren (Update-Funktion liest nur releases/latest).
