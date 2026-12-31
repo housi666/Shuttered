@@ -1,4 +1,4 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "Lang.h"
@@ -28,6 +28,12 @@ void HousiShutterAudioProcessor::releaseSafetyMute()
 {
     safetyMute.store (false);
     Lang::writeSettings ([] (PropertiesFile& f) { f.setValue ("audioReleased", true); });
+}
+
+void HousiShutterAudioProcessor::setPower (bool on)
+{
+    if (powerOn.exchange (on) != on)
+        updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));   // Projekt gilt als geändert
 }
 
 AudioProcessorValueTreeState::ParameterLayout HousiShutterAudioProcessor::createLayout()
@@ -65,7 +71,7 @@ AudioProcessorValueTreeState::ParameterLayout HousiShutterAudioProcessor::create
     p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "sync", 1 }, "Tempo-Sync", false));
     p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "invert", 1 }, "Invert", false));
     p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "bpmSync", 1 }, "BPM Sync (freies Tempo)", false));
-    p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "mute", 1 }, "Mute", false));
+    p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "kill", 1 }, "Kill", false));
     p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "tempo", 1 }, "Tempo (ohne Host)",
                                                         NormalisableRange<float> (40.0f, 240.0f, 0.1f), 120.0f,
                                                         AudioParameterFloatAttributes().withLabel ("BPM")));
@@ -118,9 +124,9 @@ ShutterShape HousiShutterAudioProcessor::computeShape (double u, double bpm) con
 void HousiShutterAudioProcessor::prepareToPlay (double sr, int)
 {
     sampleRate = sr;
-    for (auto* s : { &inGain, &outGain, &volume, &muteGain })
+    for (auto* s : { &inGain, &outGain, &volume, &activeMix })
         s->reset (sr, 0.02);
-    muteGain.setCurrentAndTargetValue (param ("mute") > 0.5f ? 0.0f : 1.0f);
+    activeMix.setCurrentAndTargetValue (isActive() ? 1.0f : 0.0f);
 
     inGain.setCurrentAndTargetValue  (Decibels::decibelsToGain (param ("in")));
     outGain.setCurrentAndTargetValue (Decibels::decibelsToGain (param ("out")));
@@ -158,7 +164,7 @@ void HousiShutterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiB
     inGain.setTargetValue  (Decibels::decibelsToGain (param ("in")));
     outGain.setTargetValue (Decibels::decibelsToGain (param ("out")));
     volume.setTargetValue  (param ("volume") / 100.0f);
-    muteGain.setTargetValue (param ("mute") > 0.5f ? 0.0f : 1.0f);
+    activeMix.setTargetValue (isActive() ? 1.0f : 0.0f);
 
     // Transport / Tempo vom Host. Ohne Host (Standalone) gilt der interne Tempo-Parameter.
     double bpm = param ("tempo"), ppq = 0.0;
@@ -240,8 +246,10 @@ void HousiShutterAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiB
             pos += 1.0;
         }
 
-        const float k = inGain.getNextValue() * outGain.getNextValue() * volume.getNextValue()
-                      * muteGain.getNextValue() * (float) g;
+        // Powerbutton aus oder KILL gedrückt: Ton unverändert durch, ohne Gate und ohne Pegel (weich überblendet).
+        // Das Gate läuft im Hintergrund weiter und ist danach sofort wieder im Takt.
+        const float wet = inGain.getNextValue() * outGain.getNextValue() * volume.getNextValue() * (float) g;
+        const float k = 1.0f + activeMix.getNextValue() * (wet - 1.0f);
 
         for (int ch = 0; ch < numIn; ++ch)
             buffer.getWritePointer (ch)[i] *= k;
@@ -259,6 +267,7 @@ void HousiShutterAudioProcessor::getStateInformation (MemoryBlock& destData)
     state.setProperty ("uiHeight", uiHeight, nullptr);
     state.setProperty ("screenSwapped", screenSwapped, nullptr);
     state.setProperty ("tempoFine", tempoFine, nullptr);
+    state.setProperty ("powerOn", powerOn.load(), nullptr);
     state.setProperty ("syncKnobs", syncKnobs, nullptr);
     state.setProperty ("syncKnobsMs", syncKnobsMs, nullptr);
     std::unique_ptr<XmlElement> xml (state.createXml());
@@ -277,11 +286,16 @@ void HousiShutterAudioProcessor::setStateInformation (const void* data, int size
         uiHeight      = (int) tree.getProperty ("uiHeight", 0);
         screenSwapped = (bool) tree.getProperty ("screenSwapped", false);
         tempoFine     = (bool) tree.getProperty ("tempoFine", true);
+        powerOn       = (bool) tree.getProperty ("powerOn", true);
         syncKnobs     = (bool) tree.getProperty ("syncKnobs", false);
         syncKnobsMs   = (bool) tree.getProperty ("syncKnobsMs", false);
 
-        for (auto* prop : { "presetName", "uiScale", "uiZoom", "uiWidth", "uiHeight", "screenSwapped", "tempoFine", "syncKnobs", "syncKnobsMs" })
+        for (auto* prop : { "presetName", "uiScale", "uiZoom", "uiWidth", "uiHeight", "screenSwapped", "tempoFine", "powerOn", "syncKnobs", "syncKnobsMs" })
             tree.removeProperty (prop, nullptr);
+        // MUTE gab es bis 1.5.2, "power" nur in 1.6.0. KILL bleibt wie gespeichert: Die DAW schickt
+        // einen gleich gebliebenen Wert der Hüllkurve sonst eventuell nicht nochmals
+        for (auto* id : { "mute", "power" })
+            tree.removeChild (tree.getChildWithProperty ("id", id), nullptr);
         apvts.replaceState (tree);
         presets.restoreAfterStateLoad (name);
     }

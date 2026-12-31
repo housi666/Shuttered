@@ -1,4 +1,4 @@
-Shuttered v1.4.12 · Build 48 · 2026-12-30 · Beta
+Shuttered v1.7.3 · Build 58 · 2026-12-31 · Beta
 
 FAHRPLAN
   [x] 1.3.0  Umbenennung zu Shuttered (Code, Installer, Anleitung, Changelog)
@@ -22,15 +22,26 @@ FAHRPLAN
   [x] Code 1.4.10 hochgeladen, Beta-Release v1.4.10 auf GitHub (Claude, auf Anweisung von Housi, 30.12.2026)
   [x] 1.4.11 Schrift-Hinweis zu Hypik in Rechtstexten und README (Rules P59), Projekt-CLAUDE.md an die neuen Rules angepasst
   [x] Code 1.4.11 hochgeladen, Beta-Release v1.4.11 auf GitHub, Releases v1.4.9 und v1.4.5 gelöscht, Tags bleiben (Rules P60; Claude, auf Anweisung von Housi, 30.12.2026)
-  [x] 1.4.12 Eigene Mauszeiger, Auswahl Zeigefinger oder Mittelfinger (Test durch Housi ausstehend)
+  [x] 1.4.12 Eigene Mauszeiger, Auswahl Zeigefinger oder Mittelfinger (von Housi getestet, 30.12.2026)
   [x] Code 1.4.12 hochgeladen, Beta-Release v1.4.12 auf GitHub, Release v1.4.10 gelöscht, Tag bleibt (Rules P60; Claude, auf Anweisung von Housi, 30.12.2026)
+  [x] Update aus dem Plugin von v1.4.10 auf v1.4.12 getestet, läuft (Housi, 30.12.2026)
+  [x] 1.4.13 Potis drehen zur Maus, Mauszeiger auf allen Klickflächen, Standard = Windows-Pfeil (von Housi getestet, 31.12.2026)
+  [x] 1.4.14 Mauszeiger auch über Potis und Tempo-Drehrad (von Housi getestet, 31.12.2026)
+  [x] 1.5.0  Theme Leiterplatte, Glas-Potis, Tempo-Fader, Preset-Tasten in Petrol (von Housi getestet, 31.12.2026)
+  [x] 1.5.1  Dateiversion von App und Plugin berichtigt (stand seit 1.4.5 still) (von Housi getestet, 31.12.2026)
+  [x] 1.5.2  Zoom mit dem Mausrad entfernt, Zoom nur noch über Auswahl und Fenster (Housi, 31.12.2026, von Housi in Reaper getestet, 31.12.2026)
+  [x] 1.6.0  Runder Powerbutton statt MUTE, Ein/Aus automatisierbar, Infofenster beim Darüberschweben (von Housi gebaut, 31.12.2026)
+  [x] 1.7.0  Taste KILL (automatisierbar), Powerbutton nur im Plugin, Anzeigen und LEDs aus, Einschalt-Animation, Housi-Logo unter dem Schriftzug (von Housi gebaut, 31.12.2026)
+  [x] 1.7.1  Housi-Logo beim Einschalten grösser und genau mittig (von Housi gebaut, 31.12.2026)
+  [x] 1.7.2  Infofenster: ein Tipp pro Zeile (von Housi gebaut, 31.12.2026)
+  [x] 1.7.3  KILL-Automation: Wert bleibt beim Laden, Anzeige bei 0.5 richtig, Powerbutton schaltet beim Drücken (von Housi gebaut, als Release auf GitHub, 31.12.2026)
   [ ] Prerelease, danach Release
 
 EIGENE EINTRÄGE
   Wichtig
 
   Mittel
-  - Zoom und Startgrösse beim Öffnen exakt wie in RoutedMidi (umgesetzt in 1.4.1, Test ausstehend)
+  -
 
   Optional
   -
@@ -39,32 +50,45 @@ EIGENE EINTRÄGE
   -
 
 OFFEN
-  F1  Reaper öffnet sich bei Auswahl in der Installation: prüfen und sicherstellen (Wichtig)
+  F24 1.7.3 testen (Reaper): Powerbutton mehrmals klicken, Einschalt-Animation, KILL halten und automatisieren, Infofenster ein und aus, altes Projekt öffnen
+      Bekannt: KILL-Automation reagiert in Reaper nicht immer (Ursache offen). Vorerst so gelassen (Housi, 31.12.2026)
   F9  Mauszeiger als Grundstein für andere Projekte ins Regelwerk (Projektvorlage) aufnehmen: erst nach dem Test von F7, dann als Vorschlag
-  F10 Zoom 1.4.1/1.4.2 testen: Mausrad auf freier Fläche zoomt, über Reglern und Tempo-Drehrad dreht es den Wert (dort Ctrl + Mausrad), ein neues Fenster öffnet in der zuletzt benutzten Grösse (Plugin und App). Bei 1180 x 680 kein Rand mehr, Preset-Leiste lesbar (Deutsch und Englisch) (C)
   F12 Umlaute: In den Quelltext-Kommentaren, in build.bat und im Installer (.iss) stehen noch ae/oe/ue. Bewusst nicht geändert (Zeichensatz-Risiko bei Batch und Compiler), nur bei Bedarf und nach Test (C)
-  F13 "Shutter Audio-Plugin auf Leiterplatte.png" (2 MB) wird nirgends verwendet, bleibt vorerst (Housi, 30.12.2026)
-  F18 Rechtstexte.txt und Rechtstexte_EN.txt sind Entwürfe von Claude, kein Rechtsrat: vor dem nächsten Release prüfen (C)
+  F13 "Shutter Audio-Plugin auf Leiterplatte.png" (2 MB) ist die Vorlage für das andere Theme, nicht löschen (Housi, 30.12.2026)
 
 ZUKUNFT
   -
 
 ERLEDIGT
   Gross
+  - Taste KILL statt Housi-Logo auf dem Pult: Bypass nur solange gedrückt, Powerbutton dabei violett, Gerät bleibt an. Nur «Kill» geht an Reaper.
+    Powerbutton: Aus = Anzeigen und LEDs dunkel, Ein = LED-Test, Animation mit Schriftzug, «made by» mit Housi-Logo (Housi, 31.12.2026) (1.7.0, Build 55, 31.12.2026 17:07, Test ausstehend)
+  - Automation mit rundem Powerbutton statt MUTE, so gross wie die Potis, ein grün, aus rot. Bei Aus läuft der Ton unverändert durch (Housi, 30.12.2026).
+    Zur Automation nur Ein/Aus (Housi, 31.12.2026) (1.6.0, Build 54, 31.12.2026 16:48, Test ausstehend)
+  - Infofenster beim Darüberschweben, in den Einstellungen ein- und ausschaltbar (Rules P69; 1.6.0, Build 54, 31.12.2026 16:48, Test ausstehend)
+  - Theme Leiterplatte zusätzlich zu Carbon, in beiden Themes Glas-Potis und Tempo-Fader, Einstellungen > Theme mit Potentiometer LED und Tempo Fader LED
+    (1.5.0, Build 51, 30.12.2026 21:08, von Housi getestet, 31.12.2026). Entscheide und Farben: "Leiterplatten-Theme-Info.md", Bilder: "Shuttered-Theme-Carbon.svg", "Shuttered-Theme-Leiterplatte.svg"
   - F4 Zoom nach Regelwerk (1.4.0, Build 32)
   Mittel
+  - Potis: Ziehen im Kreis um die Mitte statt entlang der Bildschirmachsen, mit Feineinstellung (Shift oder Ctrl). Tempo-Drehrad bleibt beim Ziehen nach oben und unten, es ist eine Walze ohne Strich (1.4.13, Build 49, 30.12.2026 19:59, von Housi getestet, 31.12.2026)
+  - Mauszeiger zentral in MainPanel::cursorFor: alle Klickflächen und Auswahlmenüs zeigen den Finger, Standard ist überall der Windows-Pfeil (1.4.13, Build 49, 30.12.2026 19:59, von Housi getestet, 31.12.2026)
   - Installer: letztes Fenster mit Schliessen, DAW öffnen (Reaper) oder Standalone öffnen, Aufräumen alter Versionen (seit 0.13.1) läuft still (1.4.10, Build 46, 30.12.2026 16:11)
   - Grundfunktionen nach Regelwerk: Rechtstexte-Fenster, Phasen-Abzeichen, Changelog-Typen ab 1.3.0, KI-Hinweis in den Tipps, Support & Social Media (1.4.9, Build 45, 30.12.2026, in der Standalone-App geprüft)
   - Update nach Regelwerk P29: Version aus dem Setup-Dateinamen statt aus dem Tag, SHA-256-Prüfung mit dem "digest" von GitHub, ohne Prüfsumme nur Download-Seite (1.4.8, Build 44, 25.12.2026, Test mit dem nächsten Release ausstehend)
   - Neues Housi-Logo auf dem Pult: Resources\HousiLogo.svg (Vorlage von Housi, Stand 19.12.2026), als Vektor weiss gezeichnet (1.4.7, Build 43, 25.12.2026, Test ausstehend)
   - F3/F6 Neuer Schriftzug und Icon in der Schrift Hypik statt Over There (Quelle Claude Plugins\Logos), Icon neu erzeugt (1.4.5, Build 41, 29.11.2026, Test ausstehend)
-  - F11 Pult füllt bei 1180 x 680 die ganze Höhe: Mindestbreite 1180, Preset-Leiste wird bei schmalem Fenster stufenweise enger (1.4.2, Build 38, 28.11.2026, Test ausstehend)
-  - Zoom und Startgrösse exakt wie RoutedMidi (1.4.1, Build 37, 28.11.2026, Test ausstehend)
-  - F7 Mauszeiger im Einstellungsmenü korrigiert (1.4.0, Test ausstehend)
+  - F11 Pult füllt bei 1180 x 680 die ganze Höhe: Mindestbreite 1180, Preset-Leiste wird bei schmalem Fenster stufenweise enger (1.4.2, Build 38, 28.11.2026, von Housi getestet, 31.12.2026)
+  - Zoom und Startgrösse exakt wie RoutedMidi (1.4.1, Build 37, 28.11.2026, von Housi getestet, 31.12.2026)
+  - F7 Mauszeiger im Einstellungsmenü korrigiert (1.4.0, von Housi getestet, 31.12.2026)
   - F5/F8 Tasten glasig mit Glanz-Animation, Klick-Animation (1.4.0, Test ausstehend)
   Klein
+  - F22 Tipps «Feine Schritte» und «Attack & Release» berichtigt (1.6.0, Build 54, 31.12.2026 16:48)
+  - F1 Reaper öffnet sich bei Auswahl in der Installation, F10 Zoom, F21 Theme und Tempo-Fader in Reaper: von Housi getestet, 31.12.2026
+  - F18 Rechtstexte: von Housi mit der Prüfliste durchgesehen, in Ordnung (31.12.2026)
+  - ÜBERNEHMEN bleibt auf der Leiterplatte blau, in Carbon gelb. Geschwindigkeit des Tempo-Faders passt (Housi, 31.12.2026)
+  - Mauszeiger: Finger auch über Potis und Tempo-Drehrad, Faust beim Packen (1.4.14, Build 50, 30.12.2026 20:11, von Housi getestet, 31.12.2026)
   - Standalone-App vergass Einstellungen: JUCE schrieb beim Beenden seine alte Kopie zurück. Gespeichert wird jetzt über diese Kopie (1.4.12, Build 48, 30.12.2026 18:40)
-  - F19 Mauszeiger ersetzt: eigene Zeichnungen (Claude Plugins\Cursors v1.2) statt der 5 SVG mit unbekannter Herkunft, zeigende Hand mit Zeigefinger oder Mittelfinger wählbar (1.4.12, Build 48, 30.12.2026 18:30, Test ausstehend)
+  - F19 Mauszeiger ersetzt: eigene Zeichnungen (Claude Plugins\Cursors v1.2) statt der 5 SVG mit unbekannter Herkunft, zeigende Hand mit Zeigefinger oder Mittelfinger wählbar (1.4.12, Build 48, 30.12.2026 18:30, von Housi getestet)
   - build.bat (Rules P60): leert "fertig" nicht mehr, ersetzt nur App und Plugin, legt alte Setups nach erfolgreichem Installer in den Papierkorb. Mit Wegwerf-Dateien getestet, noch kein echter Build damit (30.12.2026 18:26)
   - veroeffentlichen.ps1 (Rules P60): prüft, veröffentlicht, vergleicht SHA-256, löscht erst danach ältere Releases, mit Probelauf. Getestet mit Probelauf und nachgemachtem GitHub, noch nie echt benutzt (30.12.2026 18:24)
   - F2/F3 App-Name Shuttered und Schriftzug in Hypik von Housi bestätigt (30.12.2026)

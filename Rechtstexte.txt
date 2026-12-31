@@ -1,4 +1,4 @@
-Shuttered v1.4.12 · Build 48 · 2026-12-30 · Rechtstexte im Programm, Deutsch (UTF-8, wird beim Build eingebettet)
+Shuttered v1.7.3 · Build 58 · 2026-12-31 · Rechtstexte im Programm, Deutsch (UTF-8, wird beim Build eingebettet)
 // ENTWURF von Claude, kein Rechtsrat. Housi prüft den Text.
 // Aufbau: "# " = Teil, "## " = Abschnitt. Diese Zeilen mit // und die erste Zeile erscheinen nicht im Programm.
 // Englische Fassung: Rechtstexte_EN.txt (bei Änderungen beide anpassen).

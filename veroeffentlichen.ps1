@@ -1,4 +1,4 @@
-﻿# Shuttered v1.4.12 · Build 48 · 2026-12-30 · Veröffentlichen auf GitHub (UTF-8 mit BOM)
+﻿# Shuttered v1.7.3 · Build 58 · 2026-12-31 · Veröffentlichen auf GitHub (UTF-8 mit BOM)
 # Prüft alles, legt das Release an, vergleicht die SHA-256 und löscht erst danach alte Releases.
 # Auf GitHub bleiben das neueste und das vorletzte Release, die Tags bleiben alle (Rules P60).
 #

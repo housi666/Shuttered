@@ -1,4 +1,4 @@
-Shuttered v1.4.12 · Build 48 · 2026-12-30 · Rechtstexte im Programm, Englisch (UTF-8, wird beim Build eingebettet)
+Shuttered v1.7.3 · Build 58 · 2026-12-31 · Rechtstexte im Programm, Englisch (UTF-8, wird beim Build eingebettet)
 // ENTWURF von Claude, kein Rechtsrat. Übersetzung von Rechtstexte.txt, Aufbau gleich.
 
 # Terms of use

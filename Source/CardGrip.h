@@ -1,15 +1,16 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
 #include "ConsoleLookAndFeel.h"
+#include "CursorTheme.h"
 
 // Griff (⋮⋮) zum Verschieben einer Anzeige im Bildschirm
-class CardGrip : public juce::Component
+class CardGrip : public juce::Component, public CursorTheme::Zones
 {
 public:
-    CardGrip() { setMouseCursor (juce::MouseCursor::DraggingHandCursor); }
+    CursorTheme::Zone zoneAt (juce::Point<int>) const override { return CursorTheme::Zone::Button; }
 
     std::function<void (const juce::MouseEvent&)> onDown, onDrag, onUp;
 

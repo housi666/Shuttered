@@ -1,4 +1,4 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -160,6 +160,13 @@ public:
     void releaseSafetyMute();
     std::atomic<bool> hostPlaying { false };
 
+    // Powerbutton: nur im Plugin, kein Parameter für die DAW. Wird im Projekt gespeichert, nicht im Preset.
+    std::atomic<bool> powerOn { true };
+    void setPower (bool on);
+    // Shutter wirkt nur eingeschaltet und solange KILL nicht gedrückt ist (Parameter "kill", automatisierbar)
+    bool isKilled() const { return param ("kill") >= 0.5f; }   // gleiche Schwelle wie der Text On/Off in der DAW
+    bool isActive() const { return powerOn.load() && ! isKilled(); }
+
     // Reaper-Anbindung (Play/Pause/Stop von Reaper steuern und abfragen)
     ReaperApi reaper;
     juce::VST3ClientExtensions* getVST3ClientExtensions() override { return vst3Extensions.get(); }
@@ -185,7 +192,7 @@ private:
     double gate = 0.0;
     bool lastPlaying = false;
 
-    juce::SmoothedValue<float> inGain, outGain, volume, muteGain;
+    juce::SmoothedValue<float> inGain, outGain, volume, activeMix;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HousiShutterAudioProcessor)
 };

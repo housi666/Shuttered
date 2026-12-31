@@ -1,4 +1,4 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #include "EnvelopeView.h"
 #include "ConsoleLookAndFeel.h"
 #include "Lang.h"
@@ -133,10 +133,14 @@ void EnvelopeView::mouseMove (const MouseEvent& e)
     if (h != hover)
     {
         hover = h;
-        setMouseCursor (h == None ? MouseCursor::ParentCursor
-                                  : (h == Boundary ? MouseCursor::LeftRightResizeCursor : MouseCursor::DraggingHandCursor));
         repaint();
     }
+}
+
+CursorTheme::Zone EnvelopeView::zoneAt (Point<int> p) const
+{
+    const int h = findHandle (p.toFloat());
+    return h == None ? CursorTheme::Zone::None : (h == Boundary ? CursorTheme::Zone::LeftRight : CursorTheme::Zone::Button);
 }
 
 void EnvelopeView::mouseExit (const MouseEvent&)

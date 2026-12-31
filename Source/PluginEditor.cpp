@@ -1,4 +1,4 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #include "PluginEditor.h"
 #include "Version.h"
 
@@ -145,7 +145,7 @@ void BpmDisplay::paint (Graphics& g)
 
     String status; Colour sc;
     const bool freeTempo = proc.param ("bpmSync") > 0.5f && proc.wrapperType != AudioProcessor::wrapperType_Standalone;
-    if (! sync)          { status = Lang::t ("Nur bei DAW SYNC / BPM SYNC", "Only with DAW SYNC / BPM SYNC"); sc = th.textDim; }
+    if (! sync)          { status = Lang::t ("Nur mit DAW/BPM SYNC", "Only with DAW/BPM SYNC"); sc = th.textDim; }
     else if (host)       { status = Lang::t ("Tempo aus dem Projekt", "Tempo from project");                   sc = th.dark ? ConsoleColours::accent : Colour (0xff1f6fb2); }
     else if (freeTempo)  { status = Lang::t ("Freies Tempo \xe2\x80\x93 anklicken", "Free tempo \xe2\x80\x93 click to type"); sc = th.dark ? ConsoleColours::green : Colour (0xff178a3e); }
     else                 { status = Lang::t ("Anklicken zum Eintippen", "Click to type a value");               sc = th.dark ? ConsoleColours::green : Colour (0xff178a3e); }
@@ -178,7 +178,7 @@ void BpmDisplay::paint (Graphics& g)
 
     g.setColour (sc.withAlpha (sync ? 0.95f : 0.5f));
     g.setFont (UIFont::get (10.5f, UIFont::SemiBold));
-    g.drawFittedText (status, sb.reduced (16.0f, 0.0f).toNearestInt(), Justification::centred, 1, 0.85f);
+    g.drawFittedText (status, sb.withTrimmedLeft (15.0f).withTrimmedRight (5.0f).toNearestInt(), Justification::centred, 1, 0.75f);
 }
 
 void BpmDisplay::mouseUp (const MouseEvent&)
@@ -216,136 +216,182 @@ void BpmDisplay::closeEditor (bool apply)
 }
 
 //==============================================================================
-// TempoWheel
+// TempoFader
 //==============================================================================
-void TempoWheel::setTempo (double bpm)
+void TempoFader::setTempo (double bpm)
 {
     if (auto* p = proc.apvts.getParameter ("tempo"))
         p->setValueNotifyingHost (p->convertTo0to1 ((float) bpm));
 }
 
-void TempoWheel::paint (Graphics& g)
+void TempoFader::paint (Graphics& g)
 {
-    const auto r = getLocalBounds().toFloat().reduced (1.0f);
     const bool enabled = isEnabledFn ? isEnabledFn() : true;
+    const auto r = getLocalBounds().toFloat().reduced (1.0f);
 
-    // Metallgehäuse
-    ColourGradient metal (Colour (0xffc9ccd1), r.getX(), 0.0f, Colour (0xff80858c), r.getRight(), 0.0f, false);
-    metal.addColour (0.35, Colour (0xffeef0f2));
-    metal.addColour (0.7, Colour (0xff9a9fa6));
-    g.setGradientFill (metal);
-    g.fillRoundedRectangle (r, 7.0f);
-    g.setColour (Colours::black.withAlpha (0.6f));
-    g.drawRoundedRectangle (r.reduced (0.5f), 7.0f, 1.0f);
+    // Feld
+    g.setColour (Colour (0xff05070a).withAlpha (Theme::isDark() ? 0.55f : 0.92f));
+    g.fillRoundedRectangle (r, 9.0f);
+    g.setColour (Colours::white.withAlpha (0.10f));
+    g.drawRoundedRectangle (r.reduced (0.5f), 9.0f, 1.0f);
 
-    // Pfeil-Markierungen: oben = schneller, unten = langsamer
+    if (! enabled)
+        g.beginTransparencyLayer (0.4f);
+
+    const float cx = r.getX() + r.getWidth() * 0.61f, cy = r.getCentreY();
+    const float top = cy - travel(), bottom = cy + travel();
+
+    // Schiene
+    const auto slot = Rectangle<float> (cx - 4.5f, top - 4.0f, 9.0f, bottom - top + 8.0f);
+    g.setColour (Colour (0xff020304));
+    g.fillRoundedRectangle (slot, 4.5f);
+    g.setColour (Colours::white.withAlpha (0.14f));
+    g.drawRoundedRectangle (slot, 4.5f, 1.0f);
+    g.setColour (Colour (0xff23272d));
+    g.fillRoundedRectangle (Rectangle<float> (cx - 1.0f, top, 2.0f, bottom - top), 1.0f);
+
+    // Feine Striche links, Mitte länger
+    g.setColour (Colour (0xff8d949c).withAlpha (0.6f));
+    const float tickRight = cx - 19.0f;
+    for (int i = 0; i <= 8; ++i)
     {
-        const float cx = r.getCentreX(), aw = jmin (12.0f, r.getWidth() * 0.45f), ah = 6.0f;
-        Path up, down;
-        up.addTriangle (cx - aw * 0.5f, r.getY() + 3.5f + ah, cx + aw * 0.5f, r.getY() + 3.5f + ah, cx, r.getY() + 3.5f);
-        down.addTriangle (cx - aw * 0.5f, r.getBottom() - 3.5f - ah, cx + aw * 0.5f, r.getBottom() - 3.5f - ah, cx, r.getBottom() - 3.5f);
-        const Colour ac = enabled ? Colour (0xff2b2e33) : Colour (0xff6a6e74);
-        g.setColour (Colours::white.withAlpha (0.45f));
-        g.fillPath (up, AffineTransform::translation (0.0f, 0.8f));
-        g.fillPath (down, AffineTransform::translation (0.0f, 0.8f));
-        g.setColour (ac);
-        g.fillPath (up);
-        g.fillPath (down);
+        const float w = i == 4 ? 10.0f : 6.0f;
+        g.fillRect (Rectangle<float> (tickRight - w, top + (bottom - top) * (float) i / 8.0f - 0.55f, w, 1.1f));
     }
 
-    // Fenster mit gummiertem Rad
-    const auto win = r.reduced (7.0f, 13.0f);
-    g.setColour (Colour (0xff050506));
-    g.fillRoundedRectangle (win.expanded (1.5f), 4.0f);
-
+    const float y = cy - pull * travel();
+    if (Design::faderLed())
     {
-        Graphics::ScopedSaveState ss (g);
-        g.reduceClipRegion (win.toNearestInt());
-
-        g.setColour (Colour (0xff1c1d20));
-        g.fillRect (win);
-
-        const float R = win.getHeight() * 0.62f;
-        const float cy = win.getCentreY();
-        const double phase = proc.param ("tempo") * 0.35;
-        const double step = MathConstants<double>::pi / 14.0;
-        const double off = std::fmod (phase, step);
-
-        for (double th = -MathConstants<double>::halfPi + off; th < MathConstants<double>::halfPi; th += step)
-        {
-            const float y = cy + R * (float) std::sin (th);
-            const float c = (float) std::cos (th);
-            const float thick = jmax (0.6f, 3.2f * c);
-            g.setColour (Colour (0xff3b3d42).interpolatedWith (Colour (0xff6a6d73), c * 0.6f));
-            g.fillRect (Rectangle<float> (win.getX(), y - thick * 0.5f, win.getWidth(), thick));
-            g.setColour (Colours::black.withAlpha (0.5f));
-            g.fillRect (Rectangle<float> (win.getX(), y + thick * 0.5f, win.getWidth(), 0.8f));
-        }
-
-        // Zylinder-Schattierung
-        ColourGradient shade (Colours::black.withAlpha (0.85f), 0.0f, win.getY(), Colours::black.withAlpha (0.85f), 0.0f, win.getBottom(), false);
-        shade.addColour (0.5, Colours::transparentBlack);
-        shade.addColour (0.25, Colours::black.withAlpha (0.25f));
-        shade.addColour (0.75, Colours::black.withAlpha (0.25f));
-        g.setGradientFill (shade);
-        g.fillRect (win);
-
-        g.setColour (Colours::white.withAlpha (0.08f));
-        g.fillRect (win.withWidth (win.getWidth() * 0.3f).translated (win.getWidth() * 0.12f, 0.0f));
+        // Leuchtender LED-Griff
+        const Colour led = ConsoleColours::accent;
+        const auto h = Rectangle<float> (34.0f, 28.0f).withCentre ({ cx, y });
+        if (enabled)
+            Design::softGlow (g, h, 7.0f, led, dragging ? 9.0f : 7.0f, dragging ? 0.75f : 0.5f);
+        g.setColour (Colour (0xff07222d));
+        g.fillRoundedRectangle (h, 7.0f);
+        g.setColour (led.withAlpha (dragging ? 0.50f : 0.35f));
+        g.fillRoundedRectangle (h, 7.0f);
+        Design::shine (g, h, 7.0f);
+        g.setColour (Colour (0xffc9f3ff));
+        g.drawRoundedRectangle (h.reduced (0.6f), 7.0f, 1.3f);
+        const auto bar = Rectangle<float> (22.0f, 3.6f).withCentre (h.getCentre());
+        Design::softGlow (g, bar, 1.8f, led, 3.5f, 0.9f);
+        g.setColour (Colours::white);
+        g.fillRoundedRectangle (bar, 1.8f);
+    }
+    else
+    {
+        // Kappe wie in Shifted
+        const auto cap = Rectangle<float> (36.0f, 25.0f).withCentre ({ cx, y });
+        Design::softGlow (g, cap.translated (0.0f, 3.0f), 4.0f, Colours::black, 4.0f, 0.7f);
+        g.setGradientFill (ColourGradient (Colour (0xff565a61), 0.0f, cap.getY(), Colour (0xff141518), 0.0f, cap.getBottom(), false));
+        g.fillRoundedRectangle (cap, 4.0f);
+        const auto inner = cap.reduced (3.0f);
+        g.setGradientFill (ColourGradient (Colour (0xff44484f), 0.0f, inner.getY(), Colour (0xff1c1e22), 0.0f, inner.getBottom(), false));
+        g.fillRoundedRectangle (inner, 3.0f);
+        g.setColour (Colours::white.withAlpha (dragging ? 0.35f : 0.16f));
+        g.drawRoundedRectangle (inner, 3.0f, 1.0f);
+        g.setColour (Colours::white);
+        g.fillRect (Rectangle<float> (24.0f, 2.0f).withCentre (cap.getCentre()));
     }
 
     if (! enabled)
-    {
-        g.setColour (Colours::black.withAlpha (0.45f));
-        g.fillRoundedRectangle (r, 7.0f);
-    }
+        g.endTransparencyLayer();
 }
 
-void TempoWheel::mouseDown (const MouseEvent&)
+void TempoFader::mouseDown (const MouseEvent& e)
 {
-    if (isEnabledFn && ! isEnabledFn())
+    if (! e.mods.isLeftButtonDown() || (isEnabledFn && ! isEnabledFn()))
         return;
 
-    startValue = proc.param ("tempo");
+    exact = proc.param ("tempo");
+    pull = 0.0f;
     dragging = true;
+    moving = false;
     if (auto* p = proc.apvts.getParameter ("tempo"))
         p->beginChangeGesture();
-}
-
-void TempoWheel::mouseDrag (const MouseEvent& e)
-{
-    if (! dragging)
-        return;
-
-    const double dy = (double) e.getDistanceFromDragStartY();
-
-    if (proc.tempoFine)
-        setTempo (startValue - dy * (e.mods.isShiftDown() ? 0.02 : 0.1));
-    else
-        setTempo (std::round (startValue) + std::trunc (-dy / 6.0));
-
+    startTimerHz (60);
     repaint();
 }
 
-void TempoWheel::mouseUp (const MouseEvent&)
+void TempoFader::mouseDrag (const MouseEvent& e)
 {
     if (! dragging)
         return;
 
-    dragging = false;
+    // Relativ zum Klick, damit der Griff nicht zur Maus springt
+    pull = jlimit (-1.0f, 1.0f, (float) -e.getDistanceFromDragStartY() / travel());
+    fine = e.mods.isShiftDown();
+    repaint();
+}
+
+void TempoFader::timerCallback()
+{
+    if (! dragging)
+    {
+        pull *= 0.62f;   // zurück in die Mitte
+        if (std::abs (pull) < 0.01f)
+        {
+            pull = 0.0f;
+            stopTimer();
+        }
+        repaint();
+        return;
+    }
+
+    if (isEnabledFn && ! isEnabledFn())   // Sync wurde inzwischen umgeschaltet
+    {
+        release();
+        return;
+    }
+
+    constexpr double rest = 0.06;   // kleiner Bereich um die Mitte ohne Wirkung
+    const double amount = (std::abs ((double) pull) - rest) / (1.0 - rest);
+    if (amount <= 0.0)
+    {
+        moving = false;
+        return;
+    }
+
+    const double dir = pull > 0.0f ? 1.0 : -1.0;
+    const double step = proc.tempoFine ? 0.1 : 1.0;
+    if (! moving)
+    {
+        // Antippen: sofort genau ein Schritt
+        moving = true;
+        exact = std::round (exact / step) * step + dir * step;
+    }
+    else
+    {
+        // BPM pro Sekunde: nahe der Mitte langsam, am Anschlag schnell
+        const double slow = proc.tempoFine ? 0.3 : 1.0;
+        exact += dir * (slow + 45.0 * amount * amount * amount) * (fine ? 0.1 : 1.0) / 60.0;
+    }
+
+    exact = jlimit (40.0, 240.0, exact);
+    const double value = std::round (exact / step) * step;
+    if (std::abs (value - (double) proc.param ("tempo")) > 0.001)
+        setTempo (value);
+}
+
+void TempoFader::release()
+{
+    if (! dragging)
+        return;
+
+    dragging = moving = false;   // Timer läuft weiter und führt den Griff in die Mitte
     if (auto* p = proc.apvts.getParameter ("tempo"))
         p->endChangeGesture();
 }
 
-void TempoWheel::mouseWheelMove (const MouseEvent& e, const MouseWheelDetails& w)
+void TempoFader::mouseUp (const MouseEvent&)
 {
-    if (e.mods.isCtrlDown() || e.mods.isCommandDown())
-    {
-        Component::mouseWheelMove (e, w); // Zoom
-        return;
-    }
+    release();
+}
 
-    if (isEnabledFn && ! isEnabledFn())
+void TempoFader::mouseWheelMove (const MouseEvent&, const MouseWheelDetails& w)
+{
+    if (dragging || (isEnabledFn && ! isEnabledFn()))
         return;
 
     const double dir = w.deltaY > 0 ? 1.0 : (w.deltaY < 0 ? -1.0 : 0.0);
@@ -359,20 +405,19 @@ void TempoWheel::mouseWheelMove (const MouseEvent& e, const MouseWheelDetails& w
         setTempo (proc.tempoFine ? cur + dir * 0.1 : std::round (cur) + dir);
         p->endChangeGesture();
     }
-    repaint();
 }
 
 //==============================================================================
 // TempoCard
 //==============================================================================
-TempoCard::TempoCard (HousiShutterAudioProcessor& p) : proc (p), bpm (p), wheel (p)
+TempoCard::TempoCard (HousiShutterAudioProcessor& p) : proc (p), bpm (p), fader (p)
 {
     addAndMakeVisible (bpm);
-    addAndMakeVisible (wheel);
+    addAndMakeVisible (fader);
     addAndMakeVisible (fineButton);
     addAndMakeVisible (grip);
 
-    wheel.isEnabledFn = [this] { return bpm.editable(); };
+    fader.isEnabledFn = [this] { return bpm.editable(); };
 
     styleScreenButton (fineButton);
     fineButton.setButtonText (Lang::t ("STUFENLOS", "FINE"));
@@ -395,9 +440,8 @@ void TempoCard::resized()
 
     auto r = getLocalBounds().reduced (12);
     r.removeFromTop (24);
-    auto right = r.removeFromRight (46);
-    r.removeFromRight (10);
-    wheel.setBounds (right);
+    fader.setBounds (r.removeFromRight (52).withTrimmedRight (-5));
+    r.removeFromRight (9);
 
     fineButton.setBounds (r.removeFromBottom (28));
     r.removeFromBottom (8);
@@ -415,7 +459,7 @@ void TempoCard::refresh()
     if (fineButton.getToggleState() != proc.tempoFine)
         fineButton.setToggleState (proc.tempoFine, dontSendNotification);
     bpm.repaint();
-    wheel.repaint();
+    fader.repaint();
 }
 
 //==============================================================================
@@ -426,10 +470,16 @@ void CurveButton::paint (Graphics& g)
     const auto r = getLocalBounds().toFloat().reduced (1.0f);
     const int type = proc.noteIndex (paramID.toRawUTF8());
 
-    g.setColour (Colours::white.withAlpha (isMouseOver() ? 0.10f : 0.05f));
-    g.fillRoundedRectangle (r, r.getHeight() * 0.5f);
-    g.setColour (dirty ? ConsoleColours::yellow.withAlpha (0.9f) : Colours::white.withAlpha (0.10f));
-    g.drawRoundedRectangle (r.reduced (0.5f), r.getHeight() * 0.5f, 1.0f);
+    const Colour over = Colours::white.withAlpha (isMouseOver() ? 0.12f : 0.0f);
+    Design::fillButton (g, r, 8.0f, Colour (0xff2c3037).overlaidWith (over), Colour (0xff14161a).overlaidWith (over),
+                        Colours::white.withAlpha (0.55f), Colours::white.withAlpha (0.14f));
+    if (! isEnabled())
+        return;   // Gerät aus: Anzeige dunkel
+    if (dirty)
+    {
+        g.setColour (ConsoleColours::yellow.withAlpha (0.9f));
+        g.drawRoundedRectangle (r, 8.0f, 1.2f);
+    }
 
     // kleines Kurven-Symbol
     const auto icon = Rectangle<float> (r.getX() + 9.0f, r.getY() + 5.0f, 16.0f, r.getHeight() - 10.0f);
@@ -451,7 +501,10 @@ void CurveButton::paint (Graphics& g)
 
 void CurveButton::mouseDown (const MouseEvent&)
 {
+    if (! isEnabled())
+        return;
     PopupMenu m;
+    m.setLookAndFeel (&getLookAndFeel());   // gleiches Aussehen und gleicher Mauszeiger wie die anderen Menüs
     const int current = proc.noteIndex (paramID.toRawUTF8());
     m.addSectionHeader (Lang::t ("Kurve", "Curve"));
     const bool falling = paramID.containsIgnoreCase ("Release");
@@ -529,6 +582,232 @@ void TransportButton::paintButton (Graphics& g, bool highlighted, bool down)
 }
 
 //==============================================================================
+// PowerButton
+//==============================================================================
+void PowerButton::paintButton (Graphics& g, bool highlighted, bool down)
+{
+    const auto c = getLocalBounds().toFloat().getCentre();
+    const Colour led = ! getToggleState() ? ConsoleColours::red : (killed ? ConsoleColours::violet : ConsoleColours::green);
+    auto circle = [&c] (float rad) { return Rectangle<float> (rad * 2.0f, rad * 2.0f).withCentre (c); };
+
+    // Schein auf der Platte
+    const float gr = (float) getWidth() * 0.5f;
+    ColourGradient halo (led.withAlpha (0.42f), c.x, c.y, led.withAlpha (0.0f), c.x + gr, c.y, true);
+    halo.addColour (0.8, led.withAlpha (0.20f));
+    g.setGradientFill (halo);
+    g.fillEllipse (circle (gr));
+
+    // Glasscheibe
+    const auto glass = circle (radius);
+    g.setColour (Colour (0xff101216).withAlpha (Design::isBoard() ? 0.45f : 0.75f));
+    g.fillEllipse (glass);
+    g.setColour (led.withAlpha (highlighted ? 0.20f : 0.12f));
+    g.fillEllipse (glass);
+    ColourGradient shade (Colours::white.withAlpha (0.30f), c.x - 9.0f, c.y - 15.0f, Colours::white.withAlpha (0.14f), c.x + 41.0f, c.y - 15.0f, true);
+    shade.addColour (0.5, Colours::white.withAlpha (0.05f));
+    g.setGradientFill (shade);
+    g.fillEllipse (glass);
+    g.setGradientFill (Design::glassEdge (glass));
+    g.drawEllipse (glass, 1.3f);
+
+    // Leuchtender Ring
+    const auto ring = circle (radius - 4.5f);
+    for (const float w : { 7.0f, 4.0f })
+    {
+        g.setColour (led.withAlpha (0.18f));
+        g.drawEllipse (ring, w);
+    }
+    g.setColour (led);
+    g.drawEllipse (ring, 1.8f);
+
+    // Kappe, beim Drücken etwas kleiner
+    const auto cap = circle (down ? 17.5f : 18.5f);
+    ColourGradient capFill (Colour (0xff4a5059), c.x, cap.getY(), Colour (0xff0c0e10), c.x, cap.getBottom(), false);
+    capFill.addColour (0.5, Colour (0xff1c1f24));
+    g.setGradientFill (capFill);
+    g.fillEllipse (cap);
+    g.setColour (down ? ConsoleColours::accent.withAlpha (0.8f) : Colours::white.withAlpha (0.28f));
+    g.drawEllipse (cap, down ? 1.5f : 0.9f);
+
+    // Symbol: offener Kreis mit Strich
+    Path icon;
+    icon.addCentredArc (c.x, c.y + 0.8f, 7.6f, 7.6f, 0.0f, 0.65f, MathConstants<float>::twoPi - 0.65f, true);
+    icon.startNewSubPath (c.x, c.y - 9.2f);
+    icon.lineTo (c.x, c.y - 0.8f);
+    g.setColour (led.withAlpha (0.30f));
+    g.strokePath (icon, PathStrokeType (5.5f, PathStrokeType::curved, PathStrokeType::rounded));
+    g.setColour (led.interpolatedWith (Colours::white, highlighted ? 0.55f : 0.25f));
+    g.strokePath (icon, PathStrokeType (2.4f, PathStrokeType::curved, PathStrokeType::rounded));
+}
+
+//==============================================================================
+// KillButton
+//==============================================================================
+void KillButton::mouseDown (const MouseEvent& e)
+{
+    if (! isEnabled() || ! e.mods.isLeftButtonDown() || held)
+        return;
+    held = true;
+    byMouse = e.source.isMouse();
+    if (onHold) onHold (true);
+}
+
+void KillButton::mouseUp (const MouseEvent&)
+{
+    release();
+}
+
+void KillButton::release()
+{
+    if (! held)
+        return;
+    held = false;
+    if (onHold) onHold (false);
+}
+
+//==============================================================================
+// BootScreen
+//==============================================================================
+void BootScreen::setHousiLogo (Drawable* d)
+{
+    housiLogo = d;
+    housiInk = {};
+    if (d == nullptr || d->getDrawableBounds().isEmpty())
+        return;
+
+    const auto all = d->getDrawableBounds();
+    const float scale = 1200.0f / all.getWidth();
+    Image img (Image::ARGB, 1200, jmax (1, roundToInt (all.getHeight() * scale)), true, SoftwareImageType());
+    {
+        Graphics g (img);
+        d->draw (g, 1.0f, AffineTransform::translation (-all.getX(), -all.getY()).scaled (scale));
+    }
+    const Image::BitmapData px (img, Image::BitmapData::readOnly);
+    int x0 = img.getWidth(), y0 = img.getHeight(), x1 = -1, y1 = -1;
+    for (int y = 0; y < img.getHeight(); ++y)
+        for (int x = 0; x < img.getWidth(); ++x)
+            if (px.getPixelColour (x, y).getAlpha() > 40)
+            {
+                x0 = jmin (x0, x);  x1 = jmax (x1, x);
+                y0 = jmin (y0, y);  y1 = jmax (y1, y);
+            }
+    housiInk = x1 < 0 ? all : Rectangle<float> ((float) x0, (float) y0, (float) (x1 - x0 + 1), (float) (y1 - y0 + 1)) / scale + all.getPosition();
+}
+
+void BootScreen::paint (Graphics& g)
+{
+    const auto r = getLocalBounds().toFloat();
+    auto ease = [] (double x) { const double c = jlimit (0.0, 1.0, x); return (float) (c * c * (3.0 - 2.0 * c)); };
+    const double t = time;
+    const float cover = t < 0.0 ? dark : 1.0f - ease ((t - (length - 0.5)) / 0.5);   // am Schluss erscheint die Anzeige
+    if (cover <= 0.0f)
+        return;
+
+    g.beginTransparencyLayer (cover);
+
+    // Dunkles Glas
+    g.setGradientFill (ColourGradient (Colour (0xff0b0f16), 0.0f, r.getY(), Colour (0xff040508), 0.0f, r.getBottom(), false));
+    g.fillRoundedRectangle (r, 11.0f);
+    g.setColour (Colours::white.withAlpha (0.08f));
+    g.drawRoundedRectangle (r.reduced (0.5f), 11.0f, 1.0f);
+
+    ColourGradient rb (Colour (0xffff3d6e), r.getCentreX() - 290.0f, 0.0f, Colour (0xffa85cff), r.getCentreX() + 290.0f, 0.0f, false);
+    rb.addColour (0.25, Colour (0xffffb02e));
+    rb.addColour (0.50, Colour (0xff3ddc84));
+    rb.addColour (0.75, Colour (0xff2fc4ff));
+
+    // 1. Schriftzug: Lamellen öffnen sich wie ein Verschluss, dann läuft ein Lichtstreifen darüber
+    if (t >= 0.0 && t < 2.35 && logo != nullptr && ! logo->isEmpty())
+    {
+        const float alpha = 1.0f - ease ((t - 2.0) / 0.35);
+        const auto area = Rectangle<float> (580.0f, 90.0f).withCentre ({ r.getCentreX(), r.getCentreY() - 14.0f });
+        auto p = *logo;
+        p.applyTransform (p.getTransformToScaleToFit (area, true, Justification::centred));
+        const auto b = p.getBounds();
+
+        Graphics::ScopedSaveState state (g);
+        {
+            // weicher Schein, flach gezogen
+            Graphics::ScopedSaveState flat (g);
+            g.addTransform (AffineTransform::scale (1.0f, 0.36f, b.getCentreX(), b.getCentreY()));
+            const float rad = 460.0f;
+            ColourGradient halo (Colour (0xff2fc4ff).withAlpha (0.20f * alpha * ease (t / 0.8)), b.getCentreX(), b.getCentreY(),
+                                 Colour (0x002fc4ff), b.getCentreX() + rad, b.getCentreY(), true);
+            halo.addColour (0.5, Colour (0xff2fc4ff).withAlpha (0.07f * alpha * ease (t / 0.8)));
+            g.setGradientFill (halo);
+            g.fillEllipse (Rectangle<float> (rad * 2.0f, rad * 2.0f).withCentre (b.getCentre()));
+        }
+
+        constexpr int slats = 9;
+        Path open;
+        for (int i = 0; i < slats; ++i)
+        {
+            const float h = b.getHeight() / (float) slats, part = ease ((t - 0.15 - 0.07 * (double) i) / 0.45);
+            if (part > 0.0f)
+                open.addRectangle (b.getX() - 2.0f, b.getY() + h * (float) i + h * (1.0f - part) * 0.5f, b.getWidth() + 4.0f, h * part + (part >= 1.0f ? 0.6f : 0.0f));
+        }
+        {
+            Graphics::ScopedSaveState clip (g);
+            if (g.reduceClipRegion (open))
+            {
+                g.setOpacity (1.0f);
+                auto fill = FillType (rb);
+                fill.setOpacity (alpha);
+                g.setFillType (fill);
+                g.fillPath (p);
+            }
+        }
+        const float x = b.getX() - 120.0f + (b.getWidth() + 240.0f) * ease ((t - 1.15) / 0.7);
+        if (t > 1.15 && t < 1.85)
+        {
+            ColourGradient beam (Colours::transparentWhite, x - 45.0f, 0.0f, Colours::transparentWhite, x + 45.0f, 20.0f, false);
+            beam.addColour (0.5, Colours::white.withAlpha (0.85f));
+            g.setGradientFill (beam);
+            g.fillPath (p);
+        }
+
+        // Schrittkette darunter, im Takt des LED-Tests
+        constexpr int steps = 16;
+        for (int i = 0; i < steps; ++i)
+        {
+            const float w = 22.0f, gap = 8.0f, x0 = r.getCentreX() - (w * (float) steps + gap * (float) (steps - 1)) * 0.5f;
+            const auto cell = Rectangle<float> (x0 + (float) i * (w + gap), b.getBottom() + 42.0f, w, 7.0f);
+            const bool lit = t > 0.15 + 0.075 * (double) i;
+            const Colour c = rb.getColourAtPosition ((double) i / (double) (steps - 1));
+            if (lit)
+                Design::softGlow (g, cell, 2.0f, c, 4.0f, 0.5f * alpha);
+            g.setColour (lit ? c.withAlpha (alpha) : Colours::white.withAlpha (0.07f * alpha));
+            g.fillRoundedRectangle (cell, 2.0f);
+        }
+    }
+
+    // 2. made by + Housi-Logo
+    // Beide zusammen genau in der Mitte des Bildschirms, gemessen am sichtbaren Umriss
+    if (t >= 2.3 && housiLogo != nullptr && ! housiInk.isEmpty())
+    {
+        GlyphArrangement ga;
+        ga.addLineOfText (UIFont::get (24.0f, UIFont::Medium), "made by", 0.0f, 0.0f);
+        Path text;
+        ga.createPath (text);
+        const auto tb = text.getBounds();
+
+        constexpr float gap = 30.0f;
+        const float scale = jmin (r.getWidth() * 0.52f / housiInk.getWidth(), (r.getHeight() - tb.getHeight() - gap - 70.0f) / housiInk.getHeight());
+        const float logoH = housiInk.getHeight() * scale;
+        const float top = r.getCentreY() - (tb.getHeight() + gap + logoH) * 0.5f;
+
+        g.setColour (Colour (0xff9aa3b2).withAlpha (ease ((t - 2.35) / 0.35)));
+        g.fillPath (text, AffineTransform::translation (r.getCentreX() - tb.getCentreX(), top - tb.getY()));
+
+        const float in = ease ((t - 2.6) / 0.5);
+        housiLogo->draw (g, in, AffineTransform::translation (-housiInk.getCentreX(), -housiInk.getY()).scaled (scale)
+                                    .translated (r.getCentreX(), top + tb.getHeight() + gap + 10.0f * (1.0f - in)));
+    }
+
+    g.endTransparencyLayer();
+}
+
+//==============================================================================
 // WrenchButton
 //==============================================================================
 void WrenchButton::paintButton (Graphics& g, bool highlighted, bool down)
@@ -580,6 +859,24 @@ SettingsPanel::SettingsPanel()
     radio (winFull, 3);   radio (winWindow, 3);
     radio (curHand, 4);   radio (curHandMiddle, 4);   radio (curCross, 4);  radio (curStd, 4);
 
+    radio (lookCarbon, 5); radio (lookBoard, 5);
+    radio (knobLedOn, 6);  radio (knobLedOff, 6);
+    radio (faderLedOn, 7); radio (faderLedOff, 7);
+    radio (infoOn, 8);     radio (infoOff, 8);
+    for (auto* b : { &infoOn, &infoOff })
+        b->onClick = [this] { if (onInfo && isInfoOn && isInfoOn() != infoOn.getToggleState()) onInfo (infoOn.getToggleState()); };
+    for (auto* b : { &lookCarbon, &lookBoard, &knobLedOn, &knobLedOff, &faderLedOn, &faderLedOff })
+        b->onClick = [this]
+        {
+            Design::State s;
+            s.id       = lookBoard.getToggleState() ? Design::Board : Design::Carbon;
+            s.knobLed  = knobLedOn.getToggleState();
+            s.faderLed = faderLedOn.getToggleState();
+            const auto& now = Design::state();
+            if (onDesign && (s.id != now.id || s.knobLed != now.knobLed || s.faderLed != now.faderLed))
+                onDesign (s);
+        };
+
     themeAuto.onClick  = [this] { if (themeAuto.getToggleState()  && onTheme) onTheme (Theme::Auto); };
     themeLight.onClick = [this] { if (themeLight.getToggleState() && onTheme) onTheme (Theme::Light); };
     themeDark.onClick  = [this] { if (themeDark.getToggleState()  && onTheme) onTheme (Theme::Dark); };
@@ -623,6 +920,10 @@ void SettingsPanel::open()
     themeAuto.setButtonText  (Lang::t ("Auto (wie Windows)", "Auto (follow Windows)"));
     themeLight.setButtonText (Lang::t ("Hell", "Light"));
     themeDark.setButtonText  (Lang::t ("Dunkel", "Dark"));
+    lookCarbon.setButtonText ("Carbon");
+    lookBoard.setButtonText  (Lang::t ("Leiterplatte", "Circuit board"));
+    for (auto* b : { &knobLedOn, &faderLedOn, &infoOn })    b->setButtonText (Lang::t ("Ein", "On"));
+    for (auto* b : { &knobLedOff, &faderLedOff, &infoOff }) b->setButtonText (Lang::t ("Aus", "Off"));
     langDE.setButtonText     ("Deutsch");
     langEN.setButtonText     ("English");
     winFull.setButtonText    (Lang::t ("Vollbild", "Fullscreen"));
@@ -673,6 +974,15 @@ void SettingsPanel::refresh()
     themeAuto.setToggleState  (m == Theme::Auto,  dontSendNotification);
     themeLight.setToggleState (m == Theme::Light, dontSendNotification);
     themeDark.setToggleState  (m == Theme::Dark,  dontSendNotification);
+    for (auto* b : { &themeAuto, &themeLight, &themeDark })
+        b->setEnabled (! Design::isBoard());   // die Leiterplatte ist immer dunkel
+    const auto& look = Design::state();
+    lookCarbon.setToggleState  (look.id == Design::Carbon, dontSendNotification);
+    lookBoard.setToggleState   (look.id == Design::Board,  dontSendNotification);
+    knobLedOn.setToggleState   (look.knobLed,    dontSendNotification);
+    knobLedOff.setToggleState  (! look.knobLed,  dontSendNotification);
+    faderLedOn.setToggleState  (look.faderLed,   dontSendNotification);
+    faderLedOff.setToggleState (! look.faderLed, dontSendNotification);
     langDE.setToggleState (Lang::current() == Lang::DE, dontSendNotification);
     langEN.setToggleState (Lang::current() == Lang::EN, dontSendNotification);
 
@@ -689,6 +999,9 @@ void SettingsPanel::refresh()
     curHandMiddle.setToggleState (cm == CursorTheme::HandMiddle, dontSendNotification);
     curCross.setToggleState (cm == CursorTheme::Crosshair, dontSendNotification);
     curStd.setToggleState   (cm == CursorTheme::Standard,  dontSendNotification);
+    const bool infosShown = isInfoOn ? isInfoOn() : true;
+    infoOn.setToggleState  (infosShown,   dontSendNotification);
+    infoOff.setToggleState (! infosShown, dontSendNotification);
     repaint();
 }
 
@@ -696,12 +1009,13 @@ int SettingsPanel::bodyHeight (int section) const
 {
     switch (section)
     {
-        case Appearance: return 52;
+        case Appearance: return Design::isBoard() ? 76 : 52;
+        case Look:       return 3 * 43 + 9;
         case Language:   return 76;
         case Window:     return 118;
         case Audio:      return 76;
         case Updates:    return 76;
-        case Cursor:     return 76;
+        case Cursor:     return 76 + 43;
         case Reset:      return 70;
         default:         return 0;
     }
@@ -742,16 +1056,28 @@ void SettingsPanel::mouseDown (const MouseEvent& e)
         return;
     }
 
+    const int i = headerAt (p);
+    if (i < 0)
+        return;
+
+    openSection[i] = ! openSection[i];
+    if (openSection[i])
+        ensureFits (i);
+    resized();
+    repaint();
+}
+
+int SettingsPanel::headerAt (Point<int> p) const
+{
     for (int i = 0; i < NumSections; ++i)
         if (sectionVisible (i) && headerRect[i].contains (p))
-        {
-            openSection[i] = ! openSection[i];
-            if (openSection[i])
-                ensureFits (i);
-            resized();
-            repaint();
-            return;
-        }
+            return i;
+    return -1;
+}
+
+CursorTheme::Zone SettingsPanel::zoneAt (Point<int> p) const
+{
+    return headerAt (p) >= 0 ? CursorTheme::Zone::Button : CursorTheme::Zone::None;
 }
 
 void SettingsPanel::resized()
@@ -767,10 +1093,13 @@ void SettingsPanel::resized()
     r.removeFromBottom (16);
 
     for (auto* comp : { (Component*) &themeAuto, (Component*) &themeLight, (Component*) &themeDark,
+                        (Component*) &lookCarbon, (Component*) &lookBoard, (Component*) &knobLedOn, (Component*) &knobLedOff,
+                        (Component*) &faderLedOn, (Component*) &faderLedOff,
                         (Component*) &langDE, (Component*) &langEN, (Component*) &winFull, (Component*) &winWindow,
                         (Component*) &zoomBox, (Component*) &audioOpen, (Component*) &audioRelease, (Component*) &resetButton,
                         (Component*) &updAuto, (Component*) &updNow,
-                        (Component*) &curHand, (Component*) &curHandMiddle, (Component*) &curCross, (Component*) &curStd })
+                        (Component*) &curHand, (Component*) &curHandMiddle, (Component*) &curCross, (Component*) &curStd,
+                        (Component*) &infoOn, (Component*) &infoOff })
         comp->setVisible (false);
 
     auto row3 = [] (Rectangle<int> row, std::initializer_list<Component*> items)
@@ -803,6 +1132,16 @@ void SettingsPanel::resized()
         switch (i)
         {
             case Appearance: row3 (b.removeFromTop (40), { &themeAuto, &themeLight, &themeDark }); break;
+            case Look:
+            {
+                TextButton* pairs[3][2] = { { &lookCarbon, &lookBoard }, { &knobLedOn, &knobLedOff }, { &faderLedOn, &faderLedOff } };
+                for (int k = 0; k < 3; ++k)
+                {
+                    lookRow[k] = b.removeFromTop (43);
+                    row3 (lookRow[k].withTrimmedLeft (lookRow[k].getWidth() - 290).reduced (0, 4), { pairs[k][0], pairs[k][1] });
+                }
+                break;
+            }
             case Language:   row3 (b.removeFromTop (40), { &langDE, &langEN }); break;
             case Window:
                 row3 (b.removeFromTop (40), { &winFull, &winWindow });
@@ -811,7 +1150,11 @@ void SettingsPanel::resized()
                 break;
             case Audio:      row3 (b.removeFromTop (40), { &audioOpen, &audioRelease }); break;
             case Updates:    row3 (b.removeFromTop (40), { &updAuto, &updNow }); break;
-            case Cursor:     row3 (b.removeFromTop (40), { &curHand, &curHandMiddle, &curCross, &curStd }); break;
+            case Cursor:
+                row3 (b.removeFromTop (40), { &curHand, &curHandMiddle, &curCross, &curStd });
+                infoRow = b.removeFromBottom (43);
+                row3 (infoRow.withTrimmedLeft (infoRow.getWidth() - 290).reduced (0, 4), { &infoOn, &infoOff });
+                break;
             case Reset:      row3 (b.removeFromTop (40).withWidth (280), { &resetButton }); break;
             default: break;
         }
@@ -836,8 +1179,8 @@ void SettingsPanel::paint (Graphics& g)
     g.setFont (UIFont::get (19.0f, UIFont::SemiBold));
     g.drawText (Lang::t ("Einstellungen", "Settings"), r.removeFromTop (28).withTrimmedRight (44), Justification::centredLeft);
 
-    const char* titlesDE[NumSections] = { "Darstellung", "Sprache", "Fenster", "Mauszeiger", "Audio", "Updates", "Zur\xc3\xbc" "cksetzen" };
-    const char* titlesEN[NumSections] = { "Appearance", "Language", "Window", "Mouse cursor", "Audio", "Updates", "Reset" };
+    const char* titlesDE[NumSections] = { "Darstellung", "Theme", "Sprache", "Fenster", "Mauszeiger & Infofenster", "Audio", "Updates", "Zur\xc3\xbc" "cksetzen" };
+    const char* titlesEN[NumSections] = { "Appearance", "Theme", "Language", "Window", "Mouse cursor & info window", "Audio", "Updates", "Reset" };
 
     for (int i = 0; i < NumSections; ++i)
     {
@@ -869,12 +1212,24 @@ void SettingsPanel::paint (Graphics& g)
         g.setFont (UIFont::get (12.5f));
         auto note = b.withTrimmedTop (b.getHeight() - 24);
 
+        if (i == Look)
+        {
+            const String names[3] = { "Theme", Lang::t ("Potentiometer LED", "Knob LED"), "Tempo Fader LED" };
+            g.setColour (th.text);
+            g.setFont (UIFont::get (13.5f, UIFont::Medium));
+            for (int k = 0; k < 3; ++k)
+                g.drawText (names[k], lookRow[k].withTrimmedLeft (14), Justification::centredLeft);
+        }
+        else if (i == Appearance && Design::isBoard())
+            g.drawText (Lang::t ("Das Theme Leiterplatte ist immer dunkel. Hell und Dunkel gelten f\xc3\xbc" "r Carbon.", "The circuit board theme is always dark. Light and dark apply to Carbon."),
+                        note, Justification::centredLeft);
+
         if (i == Language)
             g.drawText (Lang::t ("Weitere Sprachen folgen in zuk\xc3\xbc" "nftigen Updates.", "More languages will follow in future updates."),
                         note, Justification::centredLeft);
         else if (i == Window)
-            g.drawText (standalone ? Lang::t ("Zoom = Fenstergr\xc3\xb6" "sse (Mausrad).  F11 = Vollbild an/aus,  Esc = Fenstermodus",
-                                              "Zoom = window size (mouse wheel).  F11 = toggle fullscreen,  Esc = window mode")
+            g.drawText (standalone ? Lang::t ("Zoom = Fenstergr\xc3\xb6" "sse.  F11 = Vollbild an/aus,  Esc = Fenstermodus",
+                                              "Zoom = window size.  F11 = toggle fullscreen,  Esc = window mode")
                                    : Lang::t ("Vollbild nur in der Standalone-App \xe2\x80\x93 im Plugin bestimmt die DAW das Fenster.",
                                               "Fullscreen only in the standalone app \xe2\x80\x93 in the plugin the DAW controls the window."),
                         note, Justification::centredLeft);
@@ -883,9 +1238,14 @@ void SettingsPanel::paint (Graphics& g)
                                                : Lang::t ("Der Ton ist freigegeben.", "Audio is enabled."),
                         note, Justification::centredLeft);
         else if (i == Cursor)
+        {
             g.drawText (Lang::t ("Fadenkreuz: Beim Klicken erscheint ein Hitmarker \xe2\x80\x93 wie in einem Shooter.",
                                  "Crosshair: a hitmarker appears when you click \xe2\x80\x93 like in a shooter."),
-                        note, Justification::centredLeft);
+                        b.withTrimmedTop (48).withHeight (24), Justification::centredLeft);
+            g.setColour (th.text);
+            g.setFont (UIFont::get (13.5f, UIFont::Medium));
+            g.drawText (Lang::t ("Infofenster beim Dar\xc3\xbc" "berschweben", "Info window when hovering"), infoRow.withTrimmedLeft (14), Justification::centredLeft);
+        }
         else if (i == Updates)
             g.drawText (updateStatus.isNotEmpty() ? updateStatus
                                                   : Lang::t ("Installiert: Version ", "Installed: version ") + String (HOUSI_VERSION) + " " + HOUSI_PHASE,
@@ -1226,27 +1586,31 @@ namespace
                   "Sharing & liability",
                   "Shuttered is free and may be shared. Use at your own risk \xe2\x80\x93 always start at a low volume. No responsibility is accepted for files that do not come directly from Housi or via the official links (github.com/housi666/Shuttered, @housi_666)." },
                 { "Hinweise beim Start",
-                  "Beim Start erscheinen einmalig der Willkommens-Hinweis zur fertigen Version und der wichtige Hinweis, bei neuen Versionen der Changelog, in der App der Ton-Hinweis und der Hinweis, wo diese Anleitung ist (bis \xc2\xabNie wieder anzeigen\xc2\xbb). Zum Schluss kommt die Meldung zum Zoom mit dem Mausrad.",
+                  "Beim Start erscheinen einmalig der Willkommens-Hinweis zur fertigen Version und der wichtige Hinweis, bei neuen Versionen der Changelog, in der App der Ton-Hinweis und der Hinweis, wo diese Anleitung ist (bis \xc2\xabNie wieder anzeigen\xc2\xbb).",
                   "Notices on start",
-                  "On start you see the welcome notice for the finished version and the important notice once, the changelog for new versions, the audio notice in the app and the notice where this manual is (until \"Don't show again\"). Finally a message about zooming with the mouse wheel appears." } } },
+                  "On start you see the welcome notice for the finished version and the important notice once, the changelog for new versions, the audio notice in the app and the notice where this manual is (until \"Don't show again\")." } } },
 
             { "2", "Bedienung", "Controls", {
                 { "Drehregler",
-                  "Nach oben oder unten ziehen. Doppelklick setzt den Standardwert. Den Wert unter dem Regler anklicken, um eine Zahl einzutippen.",
+                  "Packen und um die Mitte drehen: der Strich zeigt immer zur Maus. Mit Shift oder Ctrl geht es zehnmal feiner. Doppelklick setzt den Standardwert. Den Wert unter dem Regler anklicken, um eine Zahl einzutippen.",
                   "Knobs",
-                  "Drag up or down. Double-click sets the default value. Click the value below the knob to type a number." },
+                  "Grab and turn around the centre: the line always points to the mouse. Hold Shift or Ctrl for ten times finer steps. Double-click sets the default value. Click the value below the knob to type a number." },
                 { "Feine Schritte",
-                  "IN, OUT und VOLUME rasten in 10-%-Schritten, L\xc3\xa4nge, Attack und Release in 5-%-Schritten.",
+                  "IN und OUT gehen in Schritten von 0.1 dB, VOLUME 1 %, L\xc3\xa4nge 1 ms, Attack und Release 0.1 ms. L\xc3\x84NGE SYNC springt von Notenwert zu Notenwert. Zum genauen Treffen beim Drehen Shift oder Ctrl halten oder die Zahl eintippen.",
                   "Steps",
-                  "IN, OUT and VOLUME move in 10 % steps, length, attack and release in 5 % steps." },
+                  "IN and OUT move in steps of 0.1 dB, VOLUME 1 %, length 1 ms, attack and release 0.1 ms. LENGTH SYNC jumps from note value to note value. To hit a value exactly hold Shift or Ctrl while turning, or type the number." },
                 { "Farben der LEDs",
                   "Rot = Pegel (IN, OUT, VOLUME), Gr\xc3\xbcn = aktive L\xc3\xa4nge, Violett = Attack und Release, Gelb = ge\xc3\xa4ndert seit dem letzten Speichern.",
                   "LED colours",
                   "Red = level (IN, OUT, VOLUME), green = active length, violet = attack and release, yellow = changed since the last save." },
-                { "MUTE-Taste",
-                  "Unten rechts im Bereich MODE. Schaltet den Ausgang sofort und weich stumm. MUTE wird nicht im Preset gespeichert.",
-                  "MUTE button",
-                  "Bottom right in the MODE section. Mutes the output instantly and smoothly. MUTE is not stored in presets." } } },
+                { "Powerbutton",
+                  "Unten rechts im Bereich MODE: gr\xc3\xbcn = ein, rot = aus. Jeder Klick schaltet um. Bei Aus l\xc3\xa4uft der Ton unver\xc3\xa4ndert durch, Anzeigen und LEDs sind dunkel und die Regler gesperrt. Beim Einschalten l\xc3\xa4uft ein LED-Test mit Animation, der Shutter wirkt dabei schon. Der Zustand wird im Projekt gespeichert, nicht im Preset.",
+                  "Power button",
+                  "Bottom right in the MODE section: green = on, red = off. Every click switches. When off the sound passes unchanged, displays and LEDs are dark and the controls are locked. Switching on runs an LED test with an animation, the shutter already works during it. The state is stored in the project, not in presets." },
+                { "KILL",
+                  "Links neben dem Powerbutton. Solange du dr\xc3\xbc" "ckst, l\xc3\xa4uft der Ton ohne Shutter durch und der Powerbutton leuchtet violett. Beim Loslassen wirkt der Shutter sofort wieder im Takt. In Reaper automatisierbar \xc3\xbc" "ber den Parameter \xc2\xabKill\xc2\xbb (1 = gedr\xc3\xbc" "ckt, 0 = losgelassen). Zum Aufnehmen der Taste die H\xc3\xbcllkurve scharf schalten und die Spur auf Touch, Latch oder Write stellen. Bei Trim/Read spielt Reaper die H\xc3\xbcllkurve nur ab.",
+                  "KILL",
+                  "To the left of the power button. While you hold it, the sound passes without the shutter and the power button glows violet. When released the shutter works again at once and in time. Can be automated in Reaper with the parameter \"Kill\" (1 = pressed, 0 = released). To record the button, arm the envelope and set the track to Touch, Latch or Write. In Trim/Read Reaper only plays the envelope." } } },
 
             { "3", "Sound & Mute", "Sound & Mute", {
                 { "L\xc3\xa4nge",
@@ -1254,9 +1618,9 @@ namespace
                   "Length",
                   "LENGTH sets how long the phase lasts \xe2\x80\x93 in milliseconds, or with sync as a note value (LENGTH SYNC)." },
                 { "Attack & Release",
-                  "Attack ist das Einblenden am Anfang, Release das Ausblenden am Ende einer Phase. In Prozent der Phasenl\xc3\xa4nge.",
+                  "In SOUND blendet Attack den Ton am Anfang ein und Release am Ende aus. In MUTE blendet Attack am Anfang aus und Release am Ende wieder ein. In Millisekunden.",
                   "Attack & release",
-                  "Attack is the fade-in at the start, release the fade-out at the end of a phase. In percent of the phase length." },
+                  "In SOUND attack fades in at the start and release fades out at the end. In MUTE attack fades out at the start and release fades back in at the end. In milliseconds." },
                 { "Kurven",
                   "Unter Attack und Release die Kurvenform w\xc3\xa4hlen: Linear, Exponentiell, Logarithmisch, S-Kurve, Sinus oder Treppe.",
                   "Curves",
@@ -1284,17 +1648,17 @@ namespace
                   "BPM SYNC",
                   "Free, independent tempo. In the plugin independent of the project tempo \xe2\x80\x93 ideal for off-grid effects. The sync mode in the standalone app." },
                 { "Tempo eingeben",
-                  "Die BPM-Zahl anklicken und eintippen, oder am Drehrad drehen (\xe2\x96\xb2 schneller, \xe2\x96\xbc langsamer). Das Mausrad funktioniert auch.",
+                  "Die BPM-Zahl anklicken und eintippen, oder den Fader ziehen: nach oben schneller, nach unten langsamer. Je weiter aus der Mitte, desto rascher \xc3\xa4ndert sich das Tempo. Beim Loslassen springt er in die Mitte zur\xc3\xbc" "ck, das Tempo bleibt. Kurz antippen = ein Schritt, das Mausrad funktioniert auch.",
                   "Enter the tempo",
-                  "Click the BPM number and type, or turn the wheel (\xe2\x96\xb2 faster, \xe2\x96\xbc slower). The mouse wheel works too." },
+                  "Click the BPM number and type, or drag the fader: up is faster, down is slower. The further from the centre, the quicker the tempo changes. When released it returns to the centre and the tempo stays. A short nudge = one step, the mouse wheel works too." },
                 { "SYNC KNOBS",
                   "Die Taste gibt es oben rechts in SOUND und in MUTE. Ein Klick auf eine der beiden schaltet beide ein: In SOUND gedr\xc3\xbc" "ckt passt sich Mute an Sound an, in MUTE gedr\xc3\xbc" "ckt passt sich Sound an Mute an. Mit Sync werden L\xc3\x84NGE SYNC gekoppelt, ohne Sync L\xc3\x84NGE. Der Zustand ist pro Modus getrennt gespeichert: Beim Wechsel des Modus zeigt SYNC KNOBS den Zustand dieses Modus (anfangs aus). Beim Einschalten blinken die LEDs der beiden gekoppelten Regler 3x gr\xc3\xbcn.",
                   "SYNC KNOBS",
                   "The button is at the top right of SOUND and of MUTE. Clicking either one switches both on: pressed in SOUND, mute follows sound; pressed in MUTE, sound follows mute. With sync LENGTH SYNC is coupled, without sync LENGTH. The state is stored separately per mode: when the mode changes, SYNC KNOBS shows the state of that mode (off at first). When switched on, the LEDs of the two coupled knobs flash green 3 times." },
                 { "STUFENLOS",
-                  "Mit STUFENLOS \xc3\xa4ndert das Rad das Tempo in feinen Schritten, mit Shift noch feiner. Ohne STUFENLOS in ganzen BPM.",
+                  "Mit STUFENLOS \xc3\xa4ndert der Fader das Tempo in feinen Schritten, mit Shift noch feiner. Ohne STUFENLOS in ganzen BPM.",
                   "FINE",
-                  "With FINE the wheel changes the tempo in small steps, with Shift even finer. Without FINE in whole BPM." },
+                  "With FINE the fader changes the tempo in small steps, with Shift even finer. Without FINE in whole BPM." },
                 { "Ausgegraute Regler",
                   "Notenwerte und Tempo sind nur mit DAW SYNC oder BPM SYNC bedienbar. Ohne Sync gelten die Millisekunden-L\xc3\xa4ngen.",
                   "Greyed-out controls",
@@ -1334,13 +1698,17 @@ namespace
 
             { "7", "Anzeige", "Display", {
                 { "Zoom",
-                  "Die Oberfl\xc3\xa4" "che passt sich immer der Fenstergr\xc3\xb6" "sse an und f\xc3\xbcllt die ganze Breite. Fenster an der Ecke ziehen oder Mausrad drehen: Breite und H\xc3\xb6" "he \xc3\xa4ndern sich gemeinsam in 10-%-Schritten. \xc3\x9c" "ber Reglern und dem Tempo-Drehrad zoomt Ctrl + Mausrad. Oder oben rechts im Zoom-Men\xc3\xbc neben TIPPS w\xc3\xa4hlen. Start: 1180 \xc3\x97 680, danach \xc3\xb6" "ffnet jedes neue Fenster in der zuletzt benutzten Gr\xc3\xb6" "sse.",
+                  "Die Oberfl\xc3\xa4" "che passt sich immer der Fenstergr\xc3\xb6" "sse an und f\xc3\xbcllt die ganze Breite. Oben rechts im Zoom-Men\xc3\xbc neben TIPPS w\xc3\xa4hlen oder das Fenster an der Ecke ziehen, im Plugin auch das Fenster der DAW. Start: 1180 \xc3\x97 680, danach \xc3\xb6" "ffnet jedes neue Fenster in der zuletzt benutzten Gr\xc3\xb6" "sse.",
                   "Zoom",
-                  "The interface always fits the window size and fills the whole width. Drag the window corner or turn the mouse wheel: width and height change together in 10 % steps. Over knobs and the tempo wheel use Ctrl + mouse wheel. Or choose it in the zoom menu next to TIPS at the top right. Start: 1180 x 680, after that every new window opens at the last used size." },
+                  "The interface always fits the window size and fills the whole width. Choose it in the zoom menu next to TIPS at the top right or drag the window corner, in the plugin also the window of your DAW. Start: 1180 x 680, after that every new window opens at the last used size." },
                 { "Mauszeiger",
                   "Unter Einstellungen > Mauszeiger w\xc3\xa4hlen: Zeigefinger oder Mittelfinger (Hand offen, beim Dr\xc3\xbc" "cken geschlossen, \xc3\xbc" "ber Tasten zeigend), Fadenkreuz (beim Klicken erscheint ein Hitmarker, der kurz rot aufgeht \xe2\x80\x93 wie in einem Shooter) oder der Standard-Mauszeiger von Windows.",
                   "Mouse cursor",
                   "Choose under Settings > Mouse cursor: index finger or middle finger (hand open, closed while pressing, pointing over buttons), crosshair (a hitmarker briefly opens in red when you click \xe2\x80\x93 like in a shooter) or the default Windows cursor." },
+                { "Infofenster",
+                  "Ruht die Maus kurz auf einem Element, erkl\xc3\xa4rt ein kleines Fenster, was es tut. Ein- und ausschalten unter Einstellungen > Mauszeiger & Infofenster.",
+                  "Info window",
+                  "When the mouse rests on an element for a moment, a small window explains what it does. Switch it on and off under Settings > Mouse cursor & info window." },
                 { "Anzeigen verschieben",
                   "Am Griff (Punkte) oben rechts einer Anzeige ziehen, um die Seite zu wechseln.",
                   "Move displays",
@@ -1352,17 +1720,21 @@ namespace
 
             { "8", "Einstellungen", "Settings", {
                 { "Gabelschl\xc3\xbcssel",
-                  "Oben rechts \xc3\xb6" "ffnet der Gabelschl\xc3\xbcssel die Einstellungen: Darstellung (Hell, Dunkel, Auto), Sprache, Fenster, Mauszeiger, Audio, Updates und Zur\xc3\xbc" "cksetzen.",
+                  "Oben rechts \xc3\xb6" "ffnet der Gabelschl\xc3\xbcssel die Einstellungen: Darstellung (Hell, Dunkel, Auto), Theme, Sprache, Fenster, Mauszeiger, Infofenster, Audio, Updates und Zur\xc3\xbc" "cksetzen.",
                   "Wrench",
-                  "The wrench at the top right opens the settings: appearance (light, dark, auto), language, window, mouse cursor, audio, updates and reset." },
+                  "The wrench at the top right opens the settings: appearance (light, dark, auto), theme, language, window, mouse cursor, info window, audio, updates and reset." },
+                { "Theme",
+                  "Unter Einstellungen > Theme zwischen Carbon und Leiterplatte w\xc3\xa4hlen (die Leiterplatte ist immer dunkel). Potentiometer LED schaltet den leuchtenden Ring in den Potis ein und aus, die LED-Punkte rundherum bleiben. Tempo Fader LED: Ein = leuchtender Griff, Aus = Kappe.",
+                  "Theme",
+                  "Choose Carbon or Circuit board under Settings > Theme (the circuit board is always dark). Knob LED switches the glowing ring in the knobs on and off, the LED dots around them stay. Tempo Fader LED: on = glowing handle, off = cap." },
                 { "Updates",
                   "Unter Einstellungen > Updates nach neuen Versionen suchen. Wer will, schaltet dort die automatische Suche beim Start ein (Standard: aus, h\xc3\xb6" "chstens alle 12 Stunden). Gibt es eine neue Version, erscheint ein Hinweis mit dem Changelog. Mit \xc2\xabJetzt installieren\xc2\xbb wird das Update mit Ladebalken heruntergeladen und mit der Pr\xc3\xbc" "fsumme (SHA-256) von GitHub gepr\xc3\xbc" "ft; danach best\xc3\xa4tigst du die Installation. Eine Version kann man \xc3\xbc" "berspringen.",
                   "Updates",
                   "Check for new versions under Settings > Updates. If you like, switch on the automatic check on start there (default: off, at most every 12 hours). If there is a new version, a notice with the changelog appears. \"Install now\" downloads the update with a progress bar and checks it against the checksum (SHA-256) from GitHub; then you confirm the installation. A version can be skipped." },
                 { "Standardwerte",
-                  "Auf Standardwerte zur\xc3\xbc" "cksetzen stellt Darstellung, Sprache, Zoom, Fenster und das Init-Preset wieder her, schaltet MUTE und SYNC KNOBS aus \xe2\x80\x93 mit Nachfrage.",
+                  "Auf Standardwerte zur\xc3\xbc" "cksetzen stellt Darstellung, Theme, Sprache, Zoom, Fenster und das Init-Preset wieder her, schaltet Powerbutton und Infofenster ein und SYNC KNOBS aus \xe2\x80\x93 mit Nachfrage.",
                   "Defaults",
-                  "Reset to defaults restores appearance, language, zoom, window and the Init preset and switches MUTE and SYNC KNOBS off \xe2\x80\x93 after a confirmation." } } },
+                  "Reset to defaults restores appearance, theme, language, zoom, window and the Init preset, switches the power button and info window on and SYNC KNOBS off \xe2\x80\x93 after a confirmation." } } },
 
             { "9", "Support & Social Media", "Support & social media", {
                 { "Support",
@@ -1380,7 +1752,7 @@ namespace
 
 //==============================================================================
 // Inhalt der Anleitung: Kategorien zum Aufklappen, filterbar
-class TipsPanel::Content : public Component
+class TipsPanel::Content : public Component, public CursorTheme::Zones
 {
 public:
     Content() { expanded.assign (manual().size(), false); expanded[0] = true; }
@@ -1514,29 +1886,30 @@ public:
 
     void mouseUp (const MouseEvent& e) override
     {
-        if (filter.trim().isNotEmpty())
+        const int cat = categoryAt (e.getPosition());
+        if (cat < 0)
             return;
 
-        for (auto& it : items)
-            if (it.kind == 0 && it.bounds.contains (e.getPosition()))
-            {
-                expanded[(size_t) it.cat] = ! expanded[(size_t) it.cat];
-                if (onChanged) onChanged();
-                return;
-            }
+        expanded[(size_t) cat] = ! expanded[(size_t) cat];
+        if (onChanged) onChanged();
     }
 
-    void mouseMove (const MouseEvent& e) override
+    CursorTheme::Zone zoneAt (Point<int> p) const override
     {
-        bool overHeader = false;
-        for (auto& it : items)
-            if (it.kind == 0 && it.bounds.contains (e.getPosition()))
-                overHeader = true;
-        setMouseCursor (overHeader && filter.trim().isEmpty() ? MouseCursor (MouseCursor::PointingHandCursor)
-                                                              : MouseCursor (MouseCursor::ParentCursor));
+        return categoryAt (p) >= 0 ? CursorTheme::Zone::Button : CursorTheme::Zone::None;
     }
 
 private:
+    // Kategorie-Titel unter der Maus, sonst -1 (beim Suchen sind die Titel nicht anklickbar)
+    int categoryAt (Point<int> p) const
+    {
+        if (filter.trim().isEmpty())
+            for (auto& it : items)
+                if (it.kind == 0 && it.bounds.contains (p))
+                    return it.cat;
+        return -1;
+    }
+
     struct Item
     {
         int kind = 0; // 0 = Kategorie, 1 = Eintrag, 2 = keine Treffer
@@ -1917,7 +2290,8 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
     if (auto xml = XmlDocument::parse (String::fromUTF8 (BinaryData::ShutteredSchriftzug_svg, BinaryData::ShutteredSchriftzug_svgSize)))
         for (auto* e : xml->getChildWithTagNameIterator ("path"))
             logoPath.addPath (Drawable::parseSVGPath (e->getStringAttribute ("d")));
-    // Housi-Logo als Vektor (Resources\HousiLogo.svg, Vorlage von Housi, 19.12.2026), dunkle Flächen weiss für das dunkle Pult
+    // Housi-Logo als Vektor (Resources\HousiLogo.svg, Vorlage von Housi, 19.12.2026), dunkle Flächen weiss für dunklen Hintergrund
+    housiLogoLight = Drawable::createFromImageData (BinaryData::HousiLogo_svg, (size_t) BinaryData::HousiLogo_svgSize);
     housiLogo = Drawable::createFromImageData (BinaryData::HousiLogo_svg, (size_t) BinaryData::HousiLogo_svgSize);
     if (housiLogo != nullptr)
     {
@@ -1954,6 +2328,7 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
                      &applyButton, &tipsButton })
     {
         styleScreenButton (*b, b == &applyButton);
+        b->getProperties().set ("petrol", b == &saveButton || b == &saveAsButton || b == &duplicateButton || b == &renameButton || b == &deleteButton);
         addAndMakeVisible (*b);
     }
     addAndMakeVisible (settingsButton);
@@ -1975,7 +2350,6 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
         zoomBarBox.addItem (String (roundToInt (zoomValues[i] * 100.0f)) + " %", i + 1);
     zoomBarBox.addSeparator();
     zoomBarBox.addItem (Lang::t ("Einpassen", "Fit"), fitZoomId);
-    zoomBarBox.setTooltip (Lang::t ("Zoom (auch Mausrad)", "Zoom (also mouse wheel)"));
     zoomBarBox.onChange = [this]
     {
         const int id = zoomBarBox.getSelectedId();
@@ -2077,15 +2451,39 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
     muteNoteAttachment  = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, "muteNote",  muteNoteBox);
 
     // Beleuchtete Hardware-Tasten
-    for (auto* b : { &syncButton, &bpmSyncButton, &invertButton, &muteButton })
+    for (auto* b : { &syncButton, &bpmSyncButton, &invertButton })
     {
         b->getProperties().set ("style", "hw");
         addAndMakeVisible (*b);
     }
     invertButton.setClickingTogglesState (true);
-    muteButton.setClickingTogglesState (true);
-    muteButton.getProperties().set ("led", ConsoleColours::toVar (ConsoleColours::red));
-    muteAttachment = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, "mute", muteButton);
+    // Powerbutton: jeder Klick schaltet um. Beim Einschalten LED-Test und Animation
+    addAndMakeVisible (powerButton);
+    shownPower = proc.powerOn.load();
+    powerButton.setToggleState (shownPower, dontSendNotification);
+    powerButton.onClick = [this]
+    {
+        const bool on = powerButton.getToggleState();
+        proc.setPower (on);
+        bootStart = Time::getMillisecondCounterHiRes();
+        bootScreen.time = on ? 0.0 : -1.0;
+        powerTick();
+    };
+
+    // KILL: Bypass, solange gedrückt. Geht als Parameter an die DAW
+    killButton.getProperties().set ("style", "hw");
+    killButton.getProperties().set ("led", ConsoleColours::toVar (ConsoleColours::violet));
+    addAndMakeVisible (killButton);
+    killButton.onHold = [this] (bool on)
+    {
+        if (auto* p = proc.apvts.getParameter ("kill"))
+        {
+            if (on) p->beginChangeGesture();
+            p->setValueNotifyingHost (on ? 1.0f : 0.0f);
+            if (! on) p->endChangeGesture();
+        }
+        powerTick();
+    };
 
     // DAW SYNC / BPM SYNC schliessen sich gegenseitig aus. Nochmals drücken = aus.
     syncButton.onClick = [this]
@@ -2127,6 +2525,10 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
 
     // Ebenen oben
     addAndMakeVisible (glass);
+    bootScreen.logo = &logoPath;
+    bootScreen.setHousiLogo (housiLogo.get());
+    bootScreen.dark = shownPower ? 0.0f : 1.0f;
+    addChildComponent (bootScreen);
     addAndMakeVisible (toast);
     addChildComponent (tips);
     addChildComponent (settings);
@@ -2138,6 +2540,13 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
         Theme::setMode (m);
         applyTheme();
         toast.show (Lang::t ("Darstellung: ", "Appearance: ") + Theme::modeName (m));
+    };
+    settings.onDesign = [this] (Design::State s)
+    {
+        Design::set (s);
+        applyTheme();
+        settings.refresh();
+        settings.resized();
     };
     settings.onLanguage = [this] (Lang::Id id)
     {
@@ -2162,6 +2571,10 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
     settings.onAutoUpdate = [] (bool on) { setSetting ("autoUpdate", on); };
     settings.onCheckUpdates = [this] { checkForUpdates (true); };
     settings.onSupport = [this] { tips.openSupport(); };
+    settings.isInfoOn = [this] { return infoHover.isOn(); };
+    settings.onInfo   = [this] (bool on) { infoHover.setOn (on); };
+    fillInfos();
+    infoHover.textFor = [this] (Component& c) { return infoFor (c); };
     settings.onCursorMode = [this] (int m)
     {
         CursorTheme::setMode ((CursorTheme::Mode) m);
@@ -2171,45 +2584,20 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
     // Klicks beobachten: geschlossene Hand beim Drücken, Hitmarker im Fadenkreuz-Modus
     addChildComponent (hitOverlay);
     hitOverlay.setVisible (true);
-    clickWatcher.enter = [this] (const MouseEvent& e)
-    {
-        // Spaet erzeugte Elemente bekommen den Zeige-Cursor beim ersten Ueberfahren
-        if (auto* comp = e.eventComponent)
-        {
-            const auto want = isClickable (comp) ? cursors.pointer : MouseCursor (MouseCursor::ParentCursor);
-            if (isClickable (comp) && comp->getMouseCursor() != want)
-            {
-                comp->setMouseCursor (want);
-                Desktop::getInstance().getMainMouseSource().forceMouseCursorUpdate();
-            }
-        }
-    };
     clickWatcher.down = [this] (const MouseEvent& e)
     {
-        const auto m = CursorTheme::mode();
-        auto* comp = e.eventComponent;
-        if (m == CursorTheme::Crosshair)
+        if (cursorMode == CursorTheme::Crosshair)
         {
             const auto pos = e.getEventRelativeTo (this).position;
             hitOverlay.hit (pos, 34.0f / jmax (0.25f, proc.uiZoom));
         }
-        else if (CursorTheme::isHand (m) && comp != nullptr
-                 && dynamic_cast<TextEditor*> (comp) == nullptr && dynamic_cast<CardGrip*> (comp) == nullptr)
-        {
-            pressedComp = comp;
-            comp->setMouseCursor (cursors.pressed);
-            Desktop::getInstance().getMainMouseSource().forceMouseCursorUpdate();
-        }
+        mousePressed = true;
+        Desktop::getInstance().getMainMouseSource().forceMouseCursorUpdate();
     };
     clickWatcher.up = [this] (const MouseEvent&)
     {
-        if (auto* comp = pressedComp.getComponent())
-        {
-            // Neu bestimmen statt alten Wert zurueckschreiben (Moduswechsel waehrend des Klicks)
-            comp->setMouseCursor (isClickable (comp) ? cursors.pointer : MouseCursor (MouseCursor::ParentCursor));
-            Desktop::getInstance().getMainMouseSource().forceMouseCursorUpdate();
-        }
-        pressedComp = nullptr;
+        mousePressed = false;
+        Desktop::getInstance().getMainMouseSource().forceMouseCursorUpdate();
     };
     addMouseListener (&clickWatcher, true);
 
@@ -2224,8 +2612,8 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
     settings.onReset = [this]
     {
         dialog.showConfirm (Lang::t ("Auf Standardwerte zur\xc3\xbc" "cksetzen?", "Reset to defaults?"),
-                            Lang::t ("Darstellung, Sprache, Fenster, Zoom und alle Regler werden zur\xc3\xbc" "ckgesetzt. Eigene Presets bleiben erhalten.",
-                                     "Appearance, language, window, zoom and all controls will be reset. Your own presets are kept."),
+                            Lang::t ("Darstellung, Theme, Sprache, Fenster, Zoom und alle Regler werden zur\xc3\xbc" "ckgesetzt. Eigene Presets bleiben erhalten.",
+                                     "Appearance, theme, language, window, zoom and all controls will be reset. Your own presets are kept."),
                             [this] (bool ok, String) { if (ok) resetToDefaults(); });
     };
     addChildComponent (dialog);
@@ -2255,6 +2643,7 @@ MainPanel::MainPanel (HousiShutterAudioProcessor& p)
 
 MainPanel::~MainPanel()
 {
+    killButton.release();   // Fenster zu, während KILL gedrückt ist
     removeMouseListener (&clickWatcher);
     Desktop::getInstance().removeDarkModeSettingListener (this);
     stopTimer();
@@ -2357,8 +2746,8 @@ void MainPanel::updateTransport()
     // Record nur mit Reaper-Kopplung
     const bool recording = coupled && (proc.reaper.getPlayState() & 4) != 0;
     recordButton.setToggleState (recording, dontSendNotification);
-    recordButton.setEnabled (coupled && proc.reaper.mainOnCommand != nullptr);
-    recordButton.setAlpha (recordButton.isEnabled() ? 1.0f : 0.45f);
+    recordButton.setEnabled (shownPower && coupled && proc.reaper.mainOnCommand != nullptr);
+    recordButton.setAlpha (recordButton.isEnabled() || ! lampsOn() ? 1.0f : 0.45f);
 }
 
 //==============================================================================
@@ -2401,10 +2790,9 @@ void MainPanel::runStartupSequence()
     if (! getSetting ("manualHintNever"))
         startupSteps.push_back ([this] { showManualHint ([this] { showNextStartupStep(); }); });
 
-    // Zum Schluss: kurze Meldung zum Zoom
+    // Zum Schluss: ein wartender Update-Hinweis
     startupSteps.push_back ([this]
     {
-        toast.show (Lang::t ("Tipp: Mit dem Mausrad zoomen", "Tip: zoom with the mouse wheel"));
         startupFinished = true;
         if (pendingUpdate != nullptr)
         {
@@ -2737,6 +3125,40 @@ void MainPanel::showRelease (std::function<void()> then)
 void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
 {
     const auto text = Lang::t (
+        "1.7.3 (Beta)\n"
+        "  \xe2\x80\xa2  Behoben: Automatisiertes KILL bleibt nach dem Laden eines Projekts wirksam\n"
+        "  \xe2\x80\xa2  Behoben: Steht der Regler genau in der Mitte, leuchten KILL und Powerbutton ebenfalls\n"
+        "  \xe2\x80\xa2  Behoben: Powerbutton verpasst bei schnellem Klicken keinen Klick mehr\n\n"
+        "1.7.2 (Beta)\n"
+        "  \xe2\x80\xa2  Besser: Infofenster zeigen jeden Tipp auf einer eigenen Zeile\n\n"
+        "1.7.1 (Beta)\n"
+        "  \xe2\x80\xa2  Besser: Housi-Logo beim Einschalten gr\xc3\xb6sser, zusammen mit \xc2\xabmade by\xc2\xbb genau in der Mitte\n\n"
+        "1.7.0 (Beta)\n"
+        "  \xe2\x80\xa2  Neu: Powerbutton schaltet bei jedem Klick um. Aus: Anzeigen und LEDs dunkel, der Ton l\xc3\xa4uft unver\xc3\xa4ndert durch\n"
+        "  \xe2\x80\xa2  Neu: Beim Einschalten LED-Test mit Animation\n"
+        "  \xe2\x80\xa2  Neu: Taste KILL: Solange gedr\xc3\xbc" "ckt, l\xc3\xa4uft der Ton ohne Shutter durch, der Powerbutton leuchtet violett\n"
+        "  \xe2\x80\xa2  Besser: Automation in der DAW l\xc3\xa4uft \xc3\xbc" "ber \xc2\xabKill\xc2\xbb statt \xc2\xabPower\xc2\xbb\n"
+        "  \xe2\x80\xa2  Besser: Housi-Logo unter dem Schriftzug statt auf dem Pult\n\n"
+        "1.6.0 (Beta)\n"
+        "  \xe2\x80\xa2  Neu: Runder Powerbutton statt MUTE: gr\xc3\xbcn = ein, rot = aus. Bei Aus l\xc3\xa4uft der Ton unver\xc3\xa4ndert durch\n"
+        "  \xe2\x80\xa2  Neu: Ein und Aus l\xc3\xa4sst sich in der DAW automatisieren (Parameter \xc2\xabPower\xc2\xbb)\n"
+        "  \xe2\x80\xa2  Neu: Infofenster beim Dar\xc3\xbc" "berschweben erkl\xc3\xa4rt die Bedienelemente (Einstellungen > Mauszeiger & Infofenster)\n"
+        "  \xe2\x80\xa2  Fix: Tipps zu Schrittweiten, Attack und Release berichtigt\n\n"
+        "1.5.2 (Beta)\n"
+        "  \xe2\x80\xa2  Besser: Das Mausrad zoomt nicht mehr. Zoom \xc3\xbc" "ber das Men\xc3\xbc neben TIPPS oder durch Ziehen am Fenster\n\n"
+        "1.5.1 (Beta)\n"
+        "  \xe2\x80\xa2  Fix: Windows zeigt in den Datei-Eigenschaften die richtige Version (vorher immer 1.4.5)\n\n"
+        "1.5.0 (Beta)\n"
+        "  \xe2\x80\xa2  Neu: Theme \xc2\xabLeiterplatte\xc2\xbb zus\xc3\xa4tzlich zu Carbon (Einstellungen > Theme)\n"
+        "  \xe2\x80\xa2  Neu: Potis aus Glas mit leuchtendem Ring, in beiden Themes (Potentiometer LED ein oder aus)\n"
+        "  \xe2\x80\xa2  Neu: Tempo-Fader statt Drehrad, steht immer in der Mitte: je weiter gezogen, desto schneller (Tempo Fader LED ein oder aus)\n"
+        "  \xe2\x80\xa2  Besser: Preset-Tasten einheitlich in Petrol, Kurven-Tasten mittig\n\n"
+        "1.4.14 (Beta)\n"
+        "  \xe2\x80\xa2  Besser: Mauszeiger zeigt auch \xc3\xbc" "ber Potis und Tempo-Drehrad den Finger, beim Packen die Faust\n\n"
+        "1.4.13 (Beta)\n"
+        "  \xe2\x80\xa2  Neu: Potis drehen um die Mitte, der Strich zeigt beim Ziehen immer zur Maus (Shift oder Ctrl = feiner)\n"
+        "  \xe2\x80\xa2  Besser: Der Mauszeiger zeigt auf allen anklickbaren Fl\xc3\xa4" "chen den Finger\n"
+        "  \xe2\x80\xa2  Besser: Mauszeiger Standard ist \xc3\xbc" "berall der normale Windows-Pfeil\n\n"
         "1.4.12 (Beta)\n"
         "  \xe2\x80\xa2  Neu: Mauszeiger mit Zeigefinger oder Mittelfinger w\xc3\xa4hlbar (Einstellungen > Mauszeiger)\n"
         "  \xe2\x80\xa2  Besser: alle Mauszeiger neu gezeichnet, in einheitlichem Stil\n"
@@ -2888,6 +3310,40 @@ void MainPanel::showChangelog (std::function<void()> then, bool latestOnly)
         "0.1.1\n"
         "  \xe2\x80\xa2  Mischpult-Optik mit LED-Drehkn\xc3\xb6" "pfen, Presets, ziehbare Anzeige\n"
         "  \xe2\x80\xa2  Sync in Notenwerten, BPM-Anzeige, Invert, automatische Versionsnummer",
+        "1.7.3 (Beta)\n"
+        "  \xe2\x80\xa2  Fixed: automated KILL stays on after a project is loaded\n"
+        "  \xe2\x80\xa2  Fixed: at exactly half the value KILL and the power button light up as well\n"
+        "  \xe2\x80\xa2  Fixed: the power button no longer misses a click when clicking fast\n\n"
+        "1.7.2 (Beta)\n"
+        "  \xe2\x80\xa2  Better: info windows show each hint on its own line\n\n"
+        "1.7.1 (Beta)\n"
+        "  \xe2\x80\xa2  Better: larger Housi logo when switching on, exactly centred together with \"made by\"\n\n"
+        "1.7.0 (Beta)\n"
+        "  \xe2\x80\xa2  New: the power button switches with every click. Off: displays and LEDs dark, the sound passes unchanged\n"
+        "  \xe2\x80\xa2  New: LED test with an animation when switching on\n"
+        "  \xe2\x80\xa2  New: KILL button: while held, the sound passes without the shutter, the power button glows violet\n"
+        "  \xe2\x80\xa2  Improved: automation in the DAW uses \"Kill\" instead of \"Power\"\n"
+        "  \xe2\x80\xa2  Improved: Housi logo below the wordmark instead of on the console\n\n"
+        "1.6.0 (Beta)\n"
+        "  \xe2\x80\xa2  New: round power button instead of MUTE: green = on, red = off. When off the sound passes unchanged\n"
+        "  \xe2\x80\xa2  New: on and off can be automated in the DAW (parameter \"Power\")\n"
+        "  \xe2\x80\xa2  New: info window when hovering explains the controls (Settings > Mouse cursor & info window)\n"
+        "  \xe2\x80\xa2  Fix: corrected the tips about steps, attack and release\n\n"
+        "1.5.2 (Beta)\n"
+        "  \xe2\x80\xa2  Improved: the mouse wheel no longer zooms. Zoom via the menu next to TIPS or by dragging the window\n\n"
+        "1.5.1 (Beta)\n"
+        "  \xe2\x80\xa2  Fix: Windows shows the correct version in the file properties (was always 1.4.5)\n\n"
+        "1.5.0 (Beta)\n"
+        "  \xe2\x80\xa2  New: theme \"Circuit board\" in addition to Carbon (Settings > Theme)\n"
+        "  \xe2\x80\xa2  New: glass knobs with a glowing ring in both themes (Knob LED on or off)\n"
+        "  \xe2\x80\xa2  New: tempo fader instead of the wheel, always rests in the centre: the further you drag, the faster it changes (Tempo Fader LED on or off)\n"
+        "  \xe2\x80\xa2  Improved: preset buttons all in petrol, curve buttons centred\n\n"
+        "1.4.14 (Beta)\n"
+        "  \xe2\x80\xa2  Improved: the mouse cursor also shows the finger over knobs and the tempo wheel, and the fist while dragging\n\n"
+        "1.4.13 (Beta)\n"
+        "  \xe2\x80\xa2  New: knobs turn around their centre, the line always points to the mouse while dragging (Shift or Ctrl = finer)\n"
+        "  \xe2\x80\xa2  Improved: the mouse cursor shows the finger on everything you can click\n"
+        "  \xe2\x80\xa2  Improved: the default mouse cursor is the normal Windows arrow everywhere\n\n"
         "1.4.12 (Beta)\n"
         "  \xe2\x80\xa2  New: choose a mouse cursor with index finger or middle finger (Settings > Mouse cursor)\n"
         "  \xe2\x80\xa2  Improved: all mouse cursors redrawn in one consistent style\n"
@@ -3137,35 +3593,245 @@ void MainPanel::applyTheme()
     repaint();
 }
 
-bool MainPanel::isClickable (Component* c)
+// Der Mauszeiger für jede Fläche der Oberfläche, auch in den Auswahlmenüs (JUCE fragt bei jeder Mausbewegung).
+// Neue Tasten und Auswahlfelder sind automatisch dabei, eigene Klickflächen melden sich über CursorTheme::Zones.
+std::optional<MouseCursor> MainPanel::cursorFor (Component& c)
 {
-    if (c == nullptr || dynamic_cast<TextEditor*> (c) != nullptr || dynamic_cast<CardGrip*> (c) != nullptr)
-        return false;
-    return dynamic_cast<Button*> (c) != nullptr || dynamic_cast<ComboBox*> (c) != nullptr
-        || dynamic_cast<BpmDisplay*> (c) != nullptr;
+    if (cursorMode == CursorTheme::Standard)
+        return cursors.normal;
+
+    if (&c != this && ! isParentOf (&c))
+    {
+        if (c.getTopLevelComponent() == getTopLevelComponent())
+            return {};   // Fensterrand des Plugins
+
+        // Auswahlmenü (eigenes Fenster): anklickbare Zeilen
+        auto* handler = c.getAccessibilityHandler();
+        return handler != nullptr && handler->getActions().contains (AccessibilityActionType::press) ? cursors.pointer : cursors.normal;
+    }
+
+    for (auto* p = &c; p != this; p = p->getParentComponent())
+    {
+        if (dynamic_cast<ScrollBar*> (p) != nullptr)
+            break;
+        if (dynamic_cast<TextEditor*> (p) != nullptr)
+            return MouseCursor (MouseCursor::IBeamCursor);
+    }
+
+    if (mousePressed && Desktop::getInstance().getMainMouseSource().isDragging())
+        return cursors.pressed;
+
+    for (auto* p = &c; p != this; p = p->getParentComponent())
+    {
+        if (auto* zones = dynamic_cast<CursorTheme::Zones*> (p))
+        {
+            const auto zone = zones->zoneAt (p->getMouseXYRelative());
+            if (zone == CursorTheme::Zone::LeftRight)
+                return MouseCursor (MouseCursor::LeftRightResizeCursor);
+            return zone == CursorTheme::Zone::Button ? cursors.pointer : cursors.normal;
+        }
+
+        auto* label = dynamic_cast<Label*> (p);   // Wert unter dem Regler: anklicken und eintippen
+        if (dynamic_cast<Button*> (p) != nullptr || dynamic_cast<ComboBox*> (p) != nullptr || (label != nullptr && label->isEditable()))
+            return p->isEnabled() ? cursors.pointer : cursors.normal;
+    }
+    return cursors.normal;
+}
+
+//==============================================================================
+// Infofenster beim Darüberschweben (Rules P69)
+void MainPanel::fillInfos()
+{
+    auto& i = infos;
+    // Presets
+    i.set (presetBox, "Preset w\xc3\xa4hlen\nMit < und > bl\xc3\xa4ttern",
+           "Choose a preset\nStep through with < and >");
+    i.set (prevButton, "Vorheriges Preset",
+           "Previous preset");
+    i.set (nextButton, "N\xc3\xa4" "chstes Preset",
+           "Next preset");
+    i.set (saveButton, "Speichert die Werte im aktuellen Preset\nBei Werks-Presets wird ein eigenes angelegt",
+           "Saves the values to the current preset\nFor factory presets a new one is created");
+    i.set (saveAsButton, "Speichert die Werte als neues Preset",
+           "Saves the values as a new preset");
+    i.set (duplicateButton, "Legt eine Kopie des Presets an",
+           "Creates a copy of the preset");
+    i.set (renameButton, "Benennt das eigene Preset um",
+           "Renames your own preset");
+    i.set (deleteButton, "L\xc3\xb6scht das eigene Preset",
+           "Deletes your own preset");
+    i.set (applyButton, "Nimmt die aktuellen Werte als neuen Ausgangspunkt\nDie gelben Markierungen verschwinden",
+           "Takes the current values as the new starting point\nThe yellow marks disappear");
+    i.set (zoomBarBox, "Gr\xc3\xb6sse der Oberfl\xc3\xa4" "che\nEinpassen = Standardgr\xc3\xb6sse",
+           "Size of the interface\nFit = default size");
+    i.set (tipsButton, "Anleitung mit Suche, Changelog, Rechtstexte und Support",
+           "Manual with search, changelog, legal and support");
+    i.set (settingsButton, "Einstellungen: Theme, Sprache, Fenster, Mauszeiger, Infofenster und Updates",
+           "Settings: theme, language, window, mouse cursor, info window and updates");
+
+    // Anzeige
+    i.set (envelope, "Zeigt einen Durchgang\nViolette Punkte ziehen = Attack und Release\nLinie ziehen = L\xc3\xa4ngen\nDoppelklick = Standardwert",
+           "Shows one cycle\nDrag the violet points = attack and release\nDrag the line = lengths\nDouble-click = default value");
+    i.set (envelope.grip, "Ziehen, um die beiden Anzeigen zu tauschen",
+           "Drag to swap the two displays");
+    i.set (muteChip, "Schaltet den Ton ein\nVorher die Lautst\xc3\xa4rke leise stellen",
+           "Enables the audio\nTurn the volume down first");
+    tempoCard.addInfos (i);
+
+    // Potis
+    i.set (knobs[kIn].slider, "Pegel am Eingang\nDoppelklick = 0 dB\nZahl anklicken = eintippen",
+           "Input level\nDouble-click = 0 dB\nClick the number = type");
+    i.set (knobs[kVolume].slider, "Lautst\xc3\xa4rke in Prozent\nDoppelklick = 100 %\nZahl anklicken = eintippen",
+           "Volume in percent\nDouble-click = 100 %\nClick the number = type");
+    i.set (knobs[kOut].slider, "Pegel am Ausgang\nDoppelklick = 0 dB\nZahl anklicken = eintippen",
+           "Output level\nDouble-click = 0 dB\nClick the number = type");
+    i.set (knobs[kSoundMs].slider, "Wie lange der Ton durchgeht, in Millisekunden\nGilt ohne Sync",
+           "How long the sound passes, in milliseconds\nApplies without sync");
+    i.set (knobs[kSoundNote].slider, "Wie lange der Ton durchgeht, als Notenwert\nGilt mit DAW SYNC oder BPM SYNC",
+           "How long the sound passes, as a note value\nApplies with DAW SYNC or BPM SYNC");
+    i.set (knobs[kSoundAttack].slider, "Blendet den Ton am Anfang von SOUND ein",
+           "Fades the sound in at the start of SOUND");
+    i.set (knobs[kSoundRelease].slider, "Blendet den Ton am Ende von SOUND aus",
+           "Fades the sound out at the end of SOUND");
+    i.set (knobs[kMuteMs].slider, "Wie lange der Ton stumm ist, in Millisekunden\nGilt ohne Sync",
+           "How long the sound is muted, in milliseconds\nApplies without sync");
+    i.set (knobs[kMuteNote].slider, "Wie lange der Ton stumm ist, als Notenwert\nGilt mit DAW SYNC oder BPM SYNC",
+           "How long the sound is muted, as a note value\nApplies with DAW SYNC or BPM SYNC");
+    i.set (knobs[kMuteAttack].slider, "Blendet den Ton am Anfang von MUTE aus",
+           "Fades the sound out at the start of MUTE");
+    i.set (knobs[kMuteRelease].slider, "Blendet den Ton am Ende von MUTE wieder ein",
+           "Fades the sound back in at the end of MUTE");
+    i.set (soundNoteBox, "Notenwert f\xc3\xbcr die L\xc3\xa4nge von SOUND",
+           "Note value for the length of SOUND");
+    i.set (muteNoteBox, "Notenwert f\xc3\xbcr die L\xc3\xa4nge von MUTE",
+           "Note value for the length of MUTE");
+    for (auto* c : { &curveSA, &curveSR, &curveMA, &curveMR })
+        i.set (*c, "Form der Kurve w\xc3\xa4hlen, zum Beispiel Linear oder S-Kurve",
+           "Choose the curve shape, for example linear or S-curve");
+    i.set (linkButton, "Koppelt die L\xc3\xa4ngen von SOUND und MUTE\nBeim Einschalten \xc3\xbc" "bernimmt MUTE den Wert von SOUND",
+           "Couples the lengths of SOUND and MUTE\nWhen switched on, MUTE takes the value of SOUND");
+    i.set (linkButtonMute, "Koppelt die L\xc3\xa4ngen von SOUND und MUTE\nBeim Einschalten \xc3\xbc" "bernimmt SOUND den Wert von MUTE",
+           "Couples the lengths of SOUND and MUTE\nWhen switched on, SOUND takes the value of MUTE");
+
+    // Mode
+    i.set (syncButton, "Tempo und Takt vom Projekt \xc3\xbc" "bernehmen\nTransport mit Reaper koppeln\nNur im Plugin",
+           "Follow tempo and position of the project\nCouple the transport with Reaper\nPlugin only");
+    i.set (bpmSyncButton, "Eigenes, freies Tempo, unabh\xc3\xa4ngig vom Projekt",
+           "Own free tempo, independent of the project");
+    i.set (invertButton, "Vertauscht SOUND und MUTE",
+           "Swaps SOUND and MUTE");
+    i.set (killButton, "Gedr\xc3\xbc" "ckt halten: Der Ton l\xc3\xa4uft ohne Shutter durch\nLoslassen: Der Shutter wirkt wieder\nAutomatisierbar als \xc2\xabKill\xc2\xbb",
+           "Hold down: the sound passes without the shutter\nRelease: the shutter works again\nCan be automated as \"Kill\"");
+    i.set (playButton, "Startet den Shutter\nMit DAW SYNC steuert die Taste Reaper",
+           "Starts the shutter\nWith DAW SYNC the button controls Reaper");
+    i.set (pauseButton, "H\xc3\xa4lt den Shutter an\nMit DAW SYNC steuert die Taste Reaper",
+           "Holds the shutter\nWith DAW SYNC the button controls Reaper");
+    i.set (stopButton, "Stoppt den Shutter\nDer Ton l\xc3\xa4uft ohne Gate durch\nMit DAW SYNC steuert die Taste Reaper",
+           "Stops the shutter\nThe sound passes without the gate\nWith DAW SYNC the button controls Reaper");
+    i.set (recordButton, "Startet und stoppt die Aufnahme in Reaper\nNur mit DAW SYNC",
+           "Starts and stops recording in Reaper\nOnly with DAW SYNC");
+
+    settings.addInfos (i);
+    tips.addInfos (i);
+}
+
+String MainPanel::infoFor (Component& c) const
+{
+    if (&c == &powerButton)
+        return powerButton.getToggleState()
+                   ? Lang::t ("Shuttered ist eingeschaltet\nKlick = aus: Der Ton l\xc3\xa4uft unver\xc3\xa4ndert durch\nAnzeigen und LEDs werden dunkel",
+                              "Shuttered is on\nClick = off: the sound passes unchanged\nDisplays and LEDs go dark")
+                   : Lang::t ("Shuttered ist ausgeschaltet\nDer Ton l\xc3\xa4uft unver\xc3\xa4ndert durch\nKlick = ein",
+                              "Shuttered is off\nThe sound passes unchanged\nClick = on");
+
+    // Punkte und Linie der Hüllkurve zeigen schon selbst ihren Wert an
+    if (&c == &envelope && envelope.zoneAt (c.getMouseXYRelative()) != CursorTheme::Zone::None)
+        return {};
+
+    return infos.find (&c, this);
+}
+
+void TempoCard::addInfos (InfoTexts& i)
+{
+    i.set (bpm, "Tempo in BPM\nAnklicken und eintippen\nMit DAW SYNC kommt es vom Projekt",
+           "Tempo in BPM\nClick and type\nWith DAW SYNC it comes from the project");
+    i.set (fader, "Nach oben ziehen = schneller\nNach unten ziehen = langsamer\nKurz antippen = ein Schritt\nShift = feiner",
+           "Drag up = faster\nDrag down = slower\nShort nudge = one step\nShift = finer");
+    i.set (fineButton, "Ein: Der Fader \xc3\xa4ndert das Tempo in Schritten von 0.1 BPM\nAus: in ganzen BPM",
+           "On: the fader changes the tempo in steps of 0.1 BPM\nOff: in whole BPM");
+    i.set (grip, "Ziehen, um die beiden Anzeigen zu tauschen",
+           "Drag to swap the two displays");
+}
+
+void SettingsPanel::addInfos (InfoTexts& i)
+{
+    i.set (themeAuto, "Hell oder dunkel, wie in Windows eingestellt",
+           "Light or dark, as set in Windows");
+    i.set (themeLight, "Helle Oberfl\xc3\xa4" "che",
+           "Light interface");
+    i.set (themeDark, "Dunkle Oberfl\xc3\xa4" "che",
+           "Dark interface");
+    i.set (lookCarbon, "Pult aus Carbon",
+           "Console made of carbon");
+    i.set (lookBoard, "Glasplatten \xc3\xbc" "ber einer Leiterplatte, immer dunkel",
+           "Glass plates above a circuit board, always dark");
+    for (auto* b : { &knobLedOn, &knobLedOff })
+        i.set (*b, "Leuchtender Ring in den Potis\nDie LED-Punkte rundherum bleiben",
+           "Glowing ring in the knobs\nThe LED dots around them stay");
+    for (auto* b : { &faderLedOn, &faderLedOff })
+        i.set (*b, "Ein: leuchtender Griff am Tempo-Fader\nAus: Kappe",
+           "On: glowing handle on the tempo fader\nOff: cap");
+    for (auto* b : { &infoOn, &infoOff })
+        i.set (*b, "Zeigt kurze Erkl\xc3\xa4rungen wie diese\nErscheint, wenn die Maus auf einem Element ruht",
+           "Shows short explanations like this one\nAppears when the mouse rests on an element");
+    i.set (winFull, "Nur in der App\nAuch mit F11",
+           "App only\nAlso with F11");
+    i.set (winWindow, "Nur in der App\nAuch mit Esc",
+           "App only\nAlso with Esc");
+    i.set (zoomBox, "Gr\xc3\xb6sse der Oberfl\xc3\xa4" "che",
+           "Size of the interface");
+    i.set (curHand, "Hand, die mit dem Zeigefinger zeigt",
+           "Hand pointing with the index finger");
+    i.set (curHandMiddle, "Hand, die mit dem Mittelfinger zeigt",
+           "Hand pointing with the middle finger");
+    i.set (curCross, "Fadenkreuz mit Hitmarker beim Klicken",
+           "Crosshair with a hitmarker when you click");
+    i.set (curStd, "Normaler Mauszeiger von Windows",
+           "Normal Windows cursor");
+    i.set (audioOpen, "Eingang, Ausgang und Puffergr\xc3\xb6sse w\xc3\xa4hlen",
+           "Choose input, output and buffer size");
+    i.set (audioRelease, "Schaltet den Ton ein\nVorher die Lautst\xc3\xa4rke leise stellen",
+           "Enables the audio\nTurn the volume down first");
+    i.set (updAuto, "Sucht beim Start h\xc3\xb6" "chstens alle 12 Stunden nach einer neuen Version",
+           "Checks for a new version on start, at most every 12 hours");
+    i.set (updNow, "Fragt bei GitHub nach einer neuen Version",
+           "Asks GitHub for a new version");
+    i.set (resetButton, "Setzt alles auf die Standardwerte zur\xc3\xbc" "ck\nMit Nachfrage\nEigene Presets bleiben",
+           "Resets everything to defaults\nAsks first\nYour own presets are kept");
+    i.set (supportButton, "Kontakt zu Housi und Links",
+           "Contact to Housi and links");
+}
+
+void TipsPanel::addInfos (InfoTexts& i)
+{
+    i.set (changelogButton, "Alle Neuerungen der Versionen",
+           "What is new in each version");
+    i.set (preAlphaButton, "Hinweis zu Haftung und Risiko",
+           "Notice about liability and risk");
+    i.set (legalButton, "Nutzungsbedingungen, Datenschutz und Lizenzen",
+           "Terms of use, privacy and licences");
+    i.set (instaButton, "\xc3\x96" "ffnet Instagram im Browser",
+           "Opens Instagram in the browser");
+    i.set (tiktokButton, "\xc3\x96" "ffnet TikTok im Browser",
+           "Opens TikTok in the browser");
+    i.set (bandcampButton, "\xc3\x96" "ffnet Bandcamp im Browser",
+           "Opens Bandcamp in the browser");
 }
 
 void MainPanel::applyCursor()
 {
-    cursors = CursorTheme::cursorsFor (CursorTheme::mode());
-    setMouseCursor (cursors.normal);
-
-    // Tasten bekommen den Zeige-Cursor (Hand: Zeigefinger), alles andere erbt
-    std::function<void (Component&)> apply = [&apply, this] (Component& c)
-    {
-        for (auto* child : c.getChildren())
-        {
-            if (dynamic_cast<TextEditor*> (child) == nullptr && dynamic_cast<CardGrip*> (child) == nullptr)
-            {
-                if (isClickable (child))
-                    child->setMouseCursor (cursors.pointer);
-                else
-                    child->setMouseCursor (MouseCursor::ParentCursor);
-            }
-            apply (*child);
-        }
-    };
-    apply (*this);
+    cursorMode = CursorTheme::mode();
+    cursors = CursorTheme::cursorsFor (cursorMode);
     Desktop::getInstance().getMainMouseSource().forceMouseCursorUpdate();
 }
 
@@ -3298,13 +3964,14 @@ void MainPanel::resetToDefaults()
     CursorTheme::setMode (CursorTheme::Hand);
     applyCursor();
     Theme::setMode (Theme::Auto);
+    Design::set ({});
     Lang::resetToSystem();
     proc.screenSwapped = false;
     proc.tempoFine = true;
     proc.presets.load ("Init");
 
-    if (auto* m = proc.apvts.getParameter ("mute"))
-        m->setValueNotifyingHost (0.0f);
+    proc.setPower (true);
+    infoHover.setOn (true);
     proc.syncKnobs = false;
     proc.syncKnobsMs = false;
     linkButton.setToggleState (false, dontSendNotification);
@@ -3518,11 +4185,6 @@ void MainPanel::applyLanguage()
     linkButton.setButtonText      ("SYNC KNOBS");
     linkButtonMute.setButtonText  ("SYNC KNOBS");
     zoomBarBox.changeItemText     (fitZoomId, Lang::t ("Einpassen", "Fit"));
-    zoomBarBox.setTooltip         (Lang::t ("Zoom (auch Mausrad)", "Zoom (also mouse wheel)"));
-    linkButton.setTooltip     (Lang::t ("Koppelt Sound und Mute: L\xc3\x84NGE SYNC (mit Sync) bzw. L\xc3\x84NGE (ohne Sync). Beim Einschalten passt sich Mute an Sound an. Bleibt an, bis die Taste wieder gedr\xc3\xbc" "ckt wird.",
-                                        "Couples sound and mute: LENGTH SYNC (with sync) or LENGTH (without sync). When switched on, mute follows sound. Stays on until the button is pressed again."));
-    linkButtonMute.setTooltip (Lang::t ("Koppelt Sound und Mute: L\xc3\x84NGE SYNC (mit Sync) bzw. L\xc3\x84NGE (ohne Sync). Beim Einschalten passt sich Sound an Mute an. Bleibt an, bis die Taste wieder gedr\xc3\xbc" "ckt wird.",
-                                        "Couples sound and mute: LENGTH SYNC (with sync) or LENGTH (without sync). When switched on, sound follows mute. Stays on until the button is pressed again."));
     muteChip.setButtonText        (Lang::t ("TON STUMM \xe2\x80\x93 HIER FREIGEBEN", "AUDIO MUTED \xe2\x80\x93 CLICK TO ENABLE"));
     dirtyLabel.setText (Lang::t ("GE\xc3\x84" "NDERT", "MODIFIED"), dontSendNotification);
     presetBox.setTextWhenNothingSelected (Lang::t ("(kein Preset)", "(no preset)"));
@@ -3574,9 +4236,20 @@ void MainPanel::gripUp (Component& card, const MouseEvent&)
 void MainPanel::updateIndicators()
 {
     const bool sync = proc.param ("sync") > 0.5f;
+    const bool on = shownPower, lamps = lampsOn();   // Gerät ein, Lichter und Anzeigen an (nach dem LED-Test)
+
+    auto setOff = [lamps] (Component& c)
+    {
+        if ((bool) c.getProperties()["off"] == lamps)
+        {
+            c.getProperties().set ("off", ! lamps);
+            c.repaint();
+        }
+    };
 
     for (auto& k : knobs)
     {
+        setOff (k.slider);
         const bool active = k.role == Role::LengthMs   ? ! sync
                           : k.role == Role::LengthNote ? sync
                           : true;
@@ -3602,17 +4275,19 @@ void MainPanel::updateIndicators()
             k.slider.repaint();
         }
 
-        if (k.role == Role::LengthNote && k.slider.isEnabled() != sync)
-            k.slider.setEnabled (sync);
+        const bool usable = on && (sync || k.role != Role::LengthNote);
+        if (k.slider.isEnabled() != usable)
+            k.slider.setEnabled (usable);
 
-        k.label.setColour (Label::textColourId, dirty ? ConsoleColours::yellow
-                                                      : (active ? ConsoleColours::silk : ConsoleColours::silk.withAlpha (0.4f)));
-        k.slider.setColour (Slider::textBoxTextColourId, active ? ConsoleColours::text : ConsoleColours::text.withAlpha (0.35f));
+        k.label.setColour (Label::textColourId, dirty && lamps ? ConsoleColours::yellow
+                                                               : (active && lamps ? ConsoleColours::silk : ConsoleColours::silk.withAlpha (0.4f)));
+        k.slider.setColour (Slider::textBoxTextColourId, ! lamps ? Colours::transparentBlack : active ? ConsoleColours::text : ConsoleColours::text.withAlpha (0.35f));
 
         if (k.curve != nullptr)
         {
             const bool cd = proc.presets.isDirty (k.curve->paramID);
             if (cd != k.curve->dirty) k.curve->dirty = cd;
+            k.curve->setEnabled (lamps);
             k.curve->repaint();
         }
     }
@@ -3626,9 +4301,10 @@ void MainPanel::updateIndicators()
             x.box->getProperties().set ("dirty", dirty);
             x.box->repaint();
         }
-        if (x.box->isEnabled() != sync)
-            x.box->setEnabled (sync);
-        x.box->setAlpha (sync ? 1.0f : 0.4f);
+        setOff (*x.box);
+        x.box->setEnabled (sync && lamps);
+        x.box->setColour (ComboBox::textColourId, lamps ? ConsoleColours::text : Colours::transparentBlack);
+        x.box->setAlpha (sync || ! lamps ? 1.0f : 0.4f);
     }
 
     {
@@ -3638,9 +4314,17 @@ void MainPanel::updateIndicators()
         if (syncButton.getToggleState() != dawOn)    syncButton.setToggleState (dawOn, dontSendNotification);
         if (bpmSyncButton.getToggleState() != bpmOn) bpmSyncButton.setToggleState (bpmOn, dontSendNotification);
         const bool isStandalone = proc.wrapperType == AudioProcessor::wrapperType_Standalone;
-        syncButton.setEnabled (! isStandalone);
-        syncButton.setAlpha (isStandalone ? 0.35f : 1.0f);
+        syncButton.setEnabled (on && ! isStandalone);
+        syncButton.setAlpha (isStandalone && lamps ? 0.35f : 1.0f);
     }
+
+    for (auto* b : { (Button*) &bpmSyncButton, (Button*) &invertButton, (Button*) &linkButton, (Button*) &linkButtonMute, (Button*) &killButton,
+                     (Button*) &playButton, (Button*) &pauseButton, (Button*) &stopButton })
+        b->setEnabled (on);
+    for (auto* c : { (Component*) &syncButton, (Component*) &bpmSyncButton, (Component*) &invertButton, (Component*) &linkButton,
+                     (Component*) &linkButtonMute, (Component*) &killButton, (Component*) &playButton, (Component*) &pauseButton,
+                     (Component*) &stopButton, (Component*) &recordButton })
+        setOff (*c);
 
     {
         // SYNC KNOBS bleibt an, bis es von Hand ausgeschaltet wird
@@ -3681,9 +4365,91 @@ void MainPanel::updateIndicators()
         muteChip.setVisible (muted);
 }
 
+//==============================================================================
+// Powerbutton und KILL: Anzeige nachführen, auch wenn Projekt oder Automation umschalten
+void MainPanel::powerTick()
+{
+    // Sicherheit: Loslassen verpasst (z. B. Fenster verlor die Maus)
+    if (killButton.isLost())
+        killButton.release();
+
+    const bool on = proc.powerOn.load();
+    const bool kill = proc.isKilled();
+    if (powerButton.getToggleState() != on)
+        powerButton.setToggleState (on, dontSendNotification);
+    if (powerButton.killed != kill)
+    {
+        powerButton.killed = kill;
+        powerButton.repaint();
+    }
+    if (killButton.getToggleState() != (kill && on))
+        killButton.setToggleState (kill && on, dontSendNotification);
+
+    const bool lamps = lampsOn();
+    shownPower = on;
+    if (! on)
+        bootScreen.time = -1.0;
+
+    if (bootScreen.time >= 0.0)
+    {
+        bootScreen.time = (Time::getMillisecondCounterHiRes() - bootStart) * 0.001;
+        bootScreen.dark = 0.0f;
+        if (bootScreen.time >= BootScreen::length)
+            bootScreen.time = -1.0;
+        bootScreen.repaint();
+    }
+    else
+    {
+        const float target = on ? 0.0f : 1.0f;
+        if (! approximatelyEqual (bootScreen.dark, target))
+        {
+            bootScreen.dark = target > bootScreen.dark ? jmin (target, bootScreen.dark + 0.12f) : jmax (target, bootScreen.dark - 0.12f);
+            bootScreen.repaint();
+        }
+    }
+    bootScreen.setVisible (bootScreen.time >= 0.0 || bootScreen.dark > 0.0f);
+
+    ledTest (bootScreen.time >= 0.0 && bootScreen.time < BootScreen::ledTestEnd ? bootScreen.time : -1.0);
+
+    if (lamps != lampsOn() || (bool) powerButton.getProperties()["shown"] != on)
+    {
+        powerButton.getProperties().set ("shown", on);
+        updateIndicators();
+        updateTransport();
+        repaint();
+    }
+}
+
+// LED-Test beim Einschalten: Kränze laufen der Reihe nach hoch, Tasten als Lauflicht, dann alle zusammen
+void MainPanel::ledTest (double t)
+{
+    auto set = [] (Component& c, const var& v)
+    {
+        auto& p = c.getProperties();
+        if (v.isVoid() ? p.remove ("test") : p.set ("test", v))
+            c.repaint();
+    };
+
+    for (int i = 0; i < kNumKnobs; ++i)
+    {
+        const double up = (t - 0.10 - 0.06 * (double) i) / 0.45, down = (t - 1.40) / 0.35;
+        set (knobs[(size_t) i].slider, t < 0.0 ? var() : var (roundToInt (40.0 * jlimit (0.0, 1.0, jmin (up, 1.0 - down))) / 40.0));
+    }
+
+    Component* lights[] = { &linkButton, &linkButtonMute, &syncButton, &bpmSyncButton, &invertButton,
+                            &playButton, &pauseButton, &stopButton, &recordButton, &killButton };
+    int i = 0;
+    for (auto* c : lights)
+    {
+        const double at = 0.15 + 0.09 * (double) i++;
+        set (*c, t < 0.0 ? var() : var ((t >= at && t < at + 0.22) || (t >= 1.25 && t < 1.65)));
+    }
+}
+
 void MainPanel::timerCallback()
 {
     ++frame;
+    powerTick();
 
     if (! startupDone && frame > 12 && isShowing())
     {
@@ -3700,6 +4466,23 @@ void MainPanel::timerCallback()
             swapPos = target;
         layoutSections();
         repaint (sectionsArea.expanded (0, 10));
+    }
+
+    // Theme Leiterplatte: Platine erst neu zeichnen, wenn die Fenstergrösse ruhig ist (vorher wird das alte Bild gestreckt)
+    if (Design::isBoard())
+    {
+        if (std::abs (boardWanted - boardScale) > 0.005f && ++boardStill > 12)
+        {
+            boardStill = 0;
+            boardScale = boardWanted;
+            boardTile = BoardArt::makeTile (boardScale);
+            repaint();
+        }
+    }
+    else if (boardTile.isValid())
+    {
+        boardTile = {};   // Speicher freigeben
+        boardScale = 0.0f;
     }
 
     // Tipps-Taste blinkt
@@ -3735,33 +4518,57 @@ void MainPanel::paint (Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
 
-    // Pult-Gehäuse
     const auto& th = Theme::get();
-    g.setGradientFill (ColourGradient (th.bodyTop, 0.0f, 0.0f, th.bodyBottom, 0.0f, bounds.getBottom(), false));
-    g.fillAll();
-    g.setColour (th.bodyLines);
-    for (int y = 0; y < getHeight(); y += 3)
-        g.drawHorizontalLine (y, 0.0f, bounds.getRight());
-
-    for (auto pt : { Point<float> (9.0f, 9.0f), Point<float> (bounds.getRight() - 9.0f, 9.0f),
-                     Point<float> (9.0f, bounds.getBottom() - 9.0f), Point<float> (bounds.getRight() - 9.0f, bounds.getBottom() - 9.0f) })
+    const bool board = Design::isBoard();
+    if (board)
     {
-        g.setColour (th.dark ? Colour (0xff111214) : Colour (0xff8d9198));
-        g.fillEllipse (pt.x - 4.5f, pt.y - 4.5f, 9.0f, 9.0f);
-        g.setColour (th.dark ? Colour (0xff5a5e64) : Colour (0xffe9ebee));
-        g.drawLine (pt.x - 3.0f, pt.y, pt.x + 3.0f, pt.y, 1.2f);
+        // Platine mit Glasplatte für den Bildschirm
+        const float wanted = jlimit (0.3f, 3.0f, g.getInternalContext().getPhysicalPixelScaleFactor());
+        if (std::abs (wanted - boardWanted) > 0.005f)
+        {
+            boardWanted = wanted;
+            boardStill = 0;
+        }
+        if (! boardTile.isValid())
+        {
+            boardScale = boardWanted;
+            boardTile = BoardArt::makeTile (boardScale);
+        }
+        g.setFillType (FillType (boardTile, AffineTransform::scale ((float) BoardArt::tileW / (float) boardTile.getWidth(),
+                                                                    (float) BoardArt::tileH / (float) boardTile.getHeight())));
+        g.fillAll();
+        BoardArt::drawPlate (g, screenBezel.toFloat(), 14.0f);
     }
+    else
+    {
+        // Pult-Gehäuse
+        g.setGradientFill (ColourGradient (th.bodyTop, 0.0f, 0.0f, th.bodyBottom, 0.0f, bounds.getBottom(), false));
+        g.fillAll();
+        g.setColour (th.bodyLines);
+        for (int y = 0; y < getHeight(); y += 3)
+            g.drawHorizontalLine (y, 0.0f, bounds.getRight());
 
-    // Touchscreen
-    const auto bezel = screenBezel.toFloat();
-    g.setColour (th.bezel);
-    g.fillRoundedRectangle (bezel, 16.0f);
-    g.setColour (th.bezelEdge);
-    g.drawRoundedRectangle (bezel.reduced (0.5f), 16.0f, 1.0f);
-    const auto screen = screenInner.toFloat().expanded (6.0f);
-    g.setGradientFill (ColourGradient (th.screen1, screen.getX(), screen.getY(),
-                                       th.screen2, screen.getRight(), screen.getBottom(), false));
-    g.fillRoundedRectangle (screen, 11.0f);
+        for (auto pt : { Point<float> (9.0f, 9.0f), Point<float> (bounds.getRight() - 9.0f, 9.0f),
+                         Point<float> (9.0f, bounds.getBottom() - 9.0f), Point<float> (bounds.getRight() - 9.0f, bounds.getBottom() - 9.0f) })
+        {
+            g.setColour (th.dark ? Colour (0xff111214) : Colour (0xff8d9198));
+            g.fillEllipse (pt.x - 4.5f, pt.y - 4.5f, 9.0f, 9.0f);
+            g.setColour (th.dark ? Colour (0xff5a5e64) : Colour (0xffe9ebee));
+            g.drawLine (pt.x - 3.0f, pt.y, pt.x + 3.0f, pt.y, 1.2f);
+        }
+
+        // Touchscreen
+        const auto bezel = screenBezel.toFloat();
+        g.setColour (th.bezel);
+        g.fillRoundedRectangle (bezel, 16.0f);
+        g.setColour (th.bezelEdge);
+        g.drawRoundedRectangle (bezel.reduced (0.5f), 16.0f, 1.0f);
+        const auto screen = screenInner.toFloat().expanded (6.0f);
+        g.setGradientFill (ColourGradient (th.screen1, screen.getX(), screen.getY(),
+                                           th.screen2, screen.getRight(), screen.getBottom(), false));
+        g.fillRoundedRectangle (screen, 11.0f);
+
+    }
 
     // Fusszeile unten rechts auf dem Rahmen: Produktname, Version, Urheber (Regelwerk)
     g.setColour (th.version);
@@ -3786,6 +4593,7 @@ void MainPanel::paint (Graphics& g)
 
         // Phasen-Abzeichen unter dem Schriftzug (Regelwerk), entfällt in der Phase Release
         const auto phase = String (HOUSI_PHASE).toUpperCase();
+        float logoX = la.getX();
         if (phase != "RELEASE")
         {
             const auto f = UIFont::get (9.5f, UIFont::SemiBold);
@@ -3798,24 +4606,40 @@ void MainPanel::paint (Graphics& g)
             g.setColour (ConsoleColours::yellow);
             g.setFont (f);
             g.drawText (phase, badge, Justification::centred);
+            logoX = badge.getRight() + 9.0f;
         }
+
+        // Housi-Logo rechts neben dem Abzeichen (Housi, 31.12.2026)
+        if (auto* logo = th.dark ? housiLogo.get() : housiLogoLight.get())
+            logo->drawWithin (g, Rectangle<float> (logoX, la.getCentreY() + 12.5f, 90.0f, 22.0f), RectanglePlacement::xLeft | RectanglePlacement::yMid, 0.95f);
     }
 
     // Pult-Sektionen mit Carbon
-    auto drawSection = [this, &g] (Rectangle<int> r, const String& name, Colour tag)
+    const bool lamps = lampsOn();
+    auto drawSection = [this, &g, lamps] (Rectangle<int> r, const String& name, Colour tag)
     {
+        if (! lamps)
+            tag = Colour (0xff2b2f35);   // Gerät aus
         const auto rf = r.toFloat();
-        g.setColour (Colours::black.withAlpha (0.4f));
-        g.fillRoundedRectangle (rf.translated (0.0f, 2.5f), 9.0f);
+        if (Design::isBoard())
+        {
+            BoardArt::drawPlate (g, rf, 12.0f);
+            if (lamps) Design::softGlow (g, Rectangle<float> (rf.getX() + 12.0f, rf.getY() + 11.0f, 5.0f, 18.0f), 2.0f, tag, 4.0f, 0.5f);
+        }
+        else
+        {
+            g.setColour (Colours::black.withAlpha (0.4f));
+            g.fillRoundedRectangle (rf.translated (0.0f, 2.5f), 9.0f);
 
-        g.setFillType (FillType (carbon, AffineTransform::scale (0.5f)));
-        g.fillRoundedRectangle (rf, 9.0f);
+            g.setFillType (FillType (carbon, AffineTransform::scale (0.5f)));
+            g.fillRoundedRectangle (rf, 9.0f);
 
-        g.setGradientFill (ColourGradient (Colours::white.withAlpha (0.06f), rf.getX(), rf.getY(),
-                                           Colours::black.withAlpha (0.25f), rf.getX(), rf.getBottom(), false));
-        g.fillRoundedRectangle (rf, 9.0f);
-        g.setColour (ConsoleColours::panelEdge);
-        g.drawRoundedRectangle (rf.reduced (0.5f), 9.0f, 1.0f);
+            g.setGradientFill (ColourGradient (Colours::white.withAlpha (0.06f), rf.getX(), rf.getY(),
+                                               Colours::black.withAlpha (0.25f), rf.getX(), rf.getBottom(), false));
+            g.fillRoundedRectangle (rf, 9.0f);
+            g.setColour (ConsoleColours::panelEdge);
+            g.drawRoundedRectangle (rf.reduced (0.5f), 9.0f, 1.0f);
+        }
 
         g.setColour (tag);
         g.fillRoundedRectangle (rf.getX() + 12.0f, rf.getY() + 11.0f, 5.0f, 18.0f, 2.0f);
@@ -3829,8 +4653,19 @@ void MainPanel::paint (Graphics& g)
     drawSection (sectionMute,  "MUTE",           ConsoleColours::green.withAlpha (0.5f));
     drawSection (sectionMode,  "MODE",           ConsoleColours::accent);
 
+    if (board)   // Schrauben an den Ecken der Platten
+    {
+        const float left = (float) screenBezel.getX() + 1.0f, right = (float) screenBezel.getRight() - 1.0f;
+        const float rows[3] = { (float) screenBezel.getY() + 1.0f, (float) (screenBezel.getBottom() + sectionsArea.getY()) * 0.5f, (float) sectionsArea.getBottom() - 1.0f };
+        for (int k = 0; k < 3; ++k)
+        {
+            BoardArt::drawScrew (g, { left, rows[k] }, 0.2f + 0.37f * (float) k);
+            BoardArt::drawScrew (g, { right, rows[k] }, 0.75f - 0.29f * (float) k);
+        }
+    }
+
     // Anzeige: Transport mit Reaper gekoppelt
-    if (wasCoupled)
+    if (wasCoupled && lamps)
     {
         const auto chipR = Rectangle<float> ((float) sectionMode.getRight() - 78.0f, (float) sectionMode.getY() + 11.0f, 66.0f, 18.0f);
         g.setColour (ConsoleColours::green.withAlpha (0.18f));
@@ -3840,16 +4675,6 @@ void MainPanel::paint (Graphics& g)
         g.drawText ("REAPER", chipR, Justification::centred);
     }
 
-    // Housi-Logo auf dem Pult
-    if (housiLogo != nullptr)
-    {
-        const auto area = Rectangle<int> (sectionMode.getX() + 16, muteButton.getY(),
-                                          muteButton.getX() - 8 - (sectionMode.getX() + 16), muteButton.getHeight()).toFloat();
-        if (area.getHeight() > 16.0f && area.getWidth() > 20.0f)
-        {
-            housiLogo->drawWithin (g, area, RectanglePlacement::centred, 0.85f);
-        }
-    }
 }
 
 void MainPanel::layoutKnobs (Rectangle<int> section, int first, int count, ComboBox* noteBox)
@@ -3866,7 +4691,7 @@ void MainPanel::layoutKnobs (Rectangle<int> section, int first, int count, Combo
 
         auto curveRow = c.removeFromBottom (26);
         if (k.curve != nullptr)
-            k.curve->setBounds (curveRow.reduced (3, 1));
+            k.curve->setBounds (curveRow.reduced (3, 0).withTrimmedTop (2).withHeight (25));   // mittig zwischen Wertefeld und Kartenrand
         c.removeFromBottom (4);
 
         if (k.role == Role::LengthNote && noteBox != nullptr)
@@ -3915,9 +4740,9 @@ void MainPanel::layoutSections()
     m.removeFromTop (6);
     invertButton.setBounds (m.removeFromTop (34));
     m.removeFromTop (10);
-    auto bottom = m.removeFromBottom (34);
-    muteButton.setBounds (bottom.removeFromRight (70));
     auto row = m.removeFromTop (34);
+    powerButton.setBounds (Rectangle<int> (74, 74).withCentre ({ m.getRight() - 32, m.getCentreY() + 4 }));
+    killButton.setBounds (Rectangle<int> (m.getX(), powerButton.getBounds().getCentreY() - 20, 70, 40));
     const int bw = (row.getWidth() - 15) / 4;
     playButton.setBounds (row.removeFromLeft (bw));
     row.removeFromLeft (5);
@@ -4023,22 +4848,6 @@ void MainPanel::layoutBar()
         place (*b, textW (*b), b == &deleteButton ? s.gap * 2 : s.gap);
 }
 
-void MainPanel::mouseWheelMove (const MouseEvent& e, const MouseWheelDetails& w)
-{
-    // Mausrad = Zoom wie in RoutedMidi: Breite und Höhe des Fensters gemeinsam in 10-%-Schritten.
-    // Über Reglern und dem Tempo-Drehrad dreht das Mausrad den Wert (dort zoomt Ctrl + Mausrad).
-    // Ist ein Fenster (Tipps, Einstellungen, Meldung) offen, zoomt nur Ctrl + Mausrad.
-    const bool ctrl = e.mods.isCtrlDown() || e.mods.isCommandDown();
-    const bool overlayOpen = tips.isVisible() || settings.isVisible() || info.isVisible()
-                          || downloadPanel.isVisible() || dialog.isVisible();
-    if ((ctrl || ! overlayOpen) && w.deltaY != 0.0f && onWheelZoom)
-    {
-        onWheelZoom (w.deltaY > 0.0f ? 1 : -1);
-        return;
-    }
-    Component::mouseWheelMove (e, w);
-}
-
 void MainPanel::resized()
 {
     auto b = getLocalBounds().reduced (16);
@@ -4061,6 +4870,7 @@ void MainPanel::resized()
     layoutSections();
 
     glass.setBounds (screenInner.expanded (6));
+    bootScreen.setBounds (screenInner.expanded (6));
     toast.setBounds (screenInner);
     tips.setBounds (getLocalBounds());
     settings.setBounds (getLocalBounds());
@@ -4076,6 +4886,10 @@ void MainPanel::resized()
 HousiShutterEditor::HousiShutterEditor (HousiShutterAudioProcessor& p)
     : AudioProcessorEditor (&p), proc (p), panel (p)
 {
+    lnf.cursorFor = [safe = Component::SafePointer<MainPanel> (&panel)] (Component& c) -> std::optional<MouseCursor>
+    {
+        return safe != nullptr ? safe->cursorFor (c) : std::nullopt;
+    };
     setLookAndFeel (&lnf);
 
     holder.addAndMakeVisible (panel);
@@ -4091,7 +4905,6 @@ HousiShutterEditor::HousiShutterEditor (HousiShutterAudioProcessor& p)
         // "Einpassen" = Standardgroesse 1180 x 680 wiederherstellen (die Oberflaeche passt sich immer ein)
         if (! isFullscreen()) setSize (1180, 680);
     };
-    panel.onWheelZoom = [this] (int dir) { wheelZoom (dir); };
     panel.onAudioSettings = []
     {
        #if JucePlugin_Build_Standalone
@@ -4165,28 +4978,6 @@ bool HousiShutterEditor::keyPressed (const KeyPress& key)
         return true;
     }
     return false;
-}
-
-void HousiShutterEditor::mouseWheelMove (const MouseEvent& e, const MouseWheelDetails& w)
-{
-    // Mausrad zoomt (wie RoutedMidi); kommt nur an, wenn die Oberfläche es nicht selbst braucht
-    if (w.deltaY != 0.0f)
-    {
-        wheelZoom (w.deltaY > 0.0f ? 1 : -1);
-        return;
-    }
-    AudioProcessorEditor::mouseWheelMove (e, w);
-}
-
-void HousiShutterEditor::wheelZoom (int dir)
-{
-    if (isFullscreen()) return;
-    const float f = dir > 0 ? 1.10f : 1.0f / 1.10f;
-    const int nw = jlimit (420, 4096, roundToInt ((float) getWidth()  * f));
-    const int nh = jlimit (320, 1600, roundToInt ((float) getHeight() * f));
-    if (nw != getWidth() || nh != getHeight())
-        setSize (nw, nh);
-    panel.showToast ("Zoom " + String (roundToInt (zoom * 100.0f)) + " %");
 }
 
 void HousiShutterEditor::paint (Graphics& g)

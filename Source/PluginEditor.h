@@ -1,4 +1,4 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #pragma once
 
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -7,29 +7,18 @@
 #include <functional>
 #include "PluginProcessor.h"
 #include "ConsoleLookAndFeel.h"
+#include "BoardArt.h"
 #include "UpdateChecker.h"
 #include "CursorTheme.h"
 #include "EnvelopeView.h"
 #include "CardGrip.h"
+#include "KnobSlider.h"
+#include "InfoHover.h"
 #include "Lang.h"
 
 //==============================================================================
-// Drehregler: Ctrl + Mausrad wird an die Oberfläche weitergereicht (Zoom)
-class KnobSlider : public juce::Slider
-{
-public:
-    void mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override
-    {
-        if (e.mods.isCtrlDown() || e.mods.isCommandDown())
-            juce::Component::mouseWheelMove (e, w);
-        else
-            juce::Slider::mouseWheelMove (e, w);
-    }
-};
-
-//==============================================================================
 // Tempo-Anzeige. Anklicken = Zahl eintippen. Leuchtet, wenn Sync aktiv ist.
-class BpmDisplay : public juce::Component
+class BpmDisplay : public juce::Component, public CursorTheme::Zones
 {
 public:
     explicit BpmDisplay (HousiShutterAudioProcessor& p);
@@ -39,6 +28,7 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
 
     bool editable() const;
+    CursorTheme::Zone zoneAt (juce::Point<int>) const override { return editable() ? CursorTheme::Zone::Button : CursorTheme::Zone::None; }
     juce::Rectangle<float> boxBounds() const;
 
 private:
@@ -50,11 +40,13 @@ private:
 };
 
 //==============================================================================
-// Vertikales Drehrad (Metall, gummiert) für das Tempo
-class TempoWheel : public juce::Component
+// Fader für das Tempo: steht immer in der Mitte. Je weiter gezogen, desto schneller ändert sich das Tempo,
+// beim Loslassen springt er zurück und das Tempo bleibt.
+class TempoFader : public juce::Component, public CursorTheme::Zones, private juce::Timer
 {
 public:
-    explicit TempoWheel (HousiShutterAudioProcessor& p) : proc (p) {}
+    explicit TempoFader (HousiShutterAudioProcessor& p) : proc (p) {}
+    ~TempoFader() override { release(); }
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
@@ -63,16 +55,22 @@ public:
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
     std::function<bool()> isEnabledFn;
+    CursorTheme::Zone zoneAt (juce::Point<int>) const override { return ! isEnabledFn || isEnabledFn() ? CursorTheme::Zone::Button : CursorTheme::Zone::None; }
 
 private:
     void setTempo (double bpm);
+    void timerCallback() override;
+    void release();
+    float travel() const { return juce::jmax (20.0f, (float) getHeight() * 0.5f - 24.0f); }   // Weg von der Mitte zum Anschlag
+
     HousiShutterAudioProcessor& proc;
-    double startValue = 120.0;
-    bool dragging = false;
+    double exact = 120.0;      // genaues Tempo während des Ziehens (gesetzt wird der gerundete Wert)
+    float pull = 0.0f;         // Stellung: -1 = ganz unten, 0 = Mitte, 1 = ganz oben
+    bool dragging = false, moving = false, fine = false;
 };
 
 //==============================================================================
-// Karte im Bildschirm: Tempo-Anzeige + Drehrad + Stufenlos-Taste
+// Karte im Bildschirm: Tempo-Anzeige + Fader + Stufenlos-Taste
 class TempoCard : public juce::Component
 {
 public:
@@ -81,19 +79,20 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void refresh();
+    void addInfos (InfoTexts&);
 
     CardGrip grip;
 
 private:
     HousiShutterAudioProcessor& proc;
     BpmDisplay bpm;
-    TempoWheel wheel;
+    TempoFader fader;
     juce::TextButton fineButton { "STUFENLOS" };
 };
 
 //==============================================================================
 // Taste mit Auswahlmenü für die Kurvenform
-class CurveButton : public juce::Component
+class CurveButton : public juce::Component, public CursorTheme::Zones
 {
 public:
     CurveButton (HousiShutterAudioProcessor& p, const juce::String& id) : paramID (id), proc (p) {}
@@ -102,6 +101,8 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
     void mouseEnter (const juce::MouseEvent&) override { repaint(); }
     void mouseExit (const juce::MouseEvent&) override  { repaint(); }
+
+    CursorTheme::Zone zoneAt (juce::Point<int>) const override { return CursorTheme::Zone::Button; }
 
     juce::String paramID;
     bool dirty = false;
@@ -125,6 +126,65 @@ private:
 };
 
 //==============================================================================
+// Runder Powerbutton aus Glas wie die Potis: ein = grün, aus = rot, violett solange KILL gedrückt ist.
+// Schaltet nur das Plugin, nicht die Spur.
+class PowerButton : public juce::Button
+{
+public:
+    PowerButton() : juce::Button ("Power")
+    {
+        setClickingTogglesState (true);
+        setTriggeredOnMouseDown (true);   // schaltet beim Drücken, so geht auch bei schnellem Klicken keiner verloren
+    }
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    bool hitTest (int x, int y) override { return juce::Point<int> (x, y).toFloat().getDistanceFrom (getLocalBounds().toFloat().getCentre()) <= radius + 3.0f; }
+
+    static constexpr float radius = 28.0f;   // Glasscheibe, wie bei den Potis in Grundgrösse
+    bool killed = false;
+};
+
+//==============================================================================
+// KILL: wirkt nur, solange die Taste gedrückt ist
+class KillButton : public juce::TextButton
+{
+public:
+    KillButton() : juce::TextButton ("KILL")
+    {
+        setWantsKeyboardFocus (false);
+        setMouseClickGrabsKeyboardFocus (false);
+    }
+    ~KillButton() override { release(); }
+
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+    void release();
+    bool isLost() const { return held && byMouse && ! juce::ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown(); }   // Loslassen verpasst
+    std::function<void (bool)> onHold;
+
+private:
+    bool held = false, byMouse = false;
+};
+
+//==============================================================================
+// Deckt den Bildschirm ab: dunkel bei Power aus, beim Einschalten Logo-Animation, dann Übergang zur Anzeige
+class BootScreen : public juce::Component
+{
+public:
+    static constexpr double ledTestEnd = 1.85, length = 4.3;   // Sekunden
+
+    void paint (juce::Graphics&) override;
+
+    const juce::Path* logo = nullptr;        // Schriftzug SHUTTERED
+    void setHousiLogo (juce::Drawable*);     // misst auch den sichtbaren Umriss (die SVG hat unsichtbaren Rand)
+    double time = -1.0;                      // Sekunden seit dem Einschalten, -1 = keine Animation
+    float dark = 0.0f;                       // ohne Animation: 1 = ganz dunkel
+
+private:
+    juce::Drawable* housiLogo = nullptr;
+    juce::Rectangle<float> housiInk;         // sichtbarer Umriss in den Einheiten der Zeichnung
+};
+
+//==============================================================================
 // Taste mit Gabelschlüssel-Symbol (Einstellungen)
 class WrenchButton : public juce::Button
 {
@@ -135,7 +195,7 @@ public:
 
 //==============================================================================
 // Einstellungen mit aufklappbaren Bereichen (wie Stagemate)
-class SettingsPanel : public juce::Component
+class SettingsPanel : public juce::Component, public CursorTheme::Zones
 {
 public:
     SettingsPanel();
@@ -143,37 +203,45 @@ public:
     void open();
     void refresh();
     void setZoomDisplay (float zoom);
+    void addInfos (InfoTexts&);
 
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
+    CursorTheme::Zone zoneAt (juce::Point<int>) const override;
 
     bool standalone = false;
 
     std::function<void (Theme::Mode)> onTheme;
+    std::function<void (Design::State)> onDesign;
     std::function<void (Lang::Id)> onLanguage;
     std::function<void (bool)> onFullscreen;
     std::function<bool()> isFullscreen;
     std::function<void (float)> onZoom;
     std::function<void()> onFitZoom, onAudioSettings, onReleaseAudio, onReset, onCheckUpdates;
-    std::function<bool()> isMuted, isAutoUpdate;
-    std::function<void (bool)> onAutoUpdate;
+    std::function<bool()> isMuted, isAutoUpdate, isInfoOn;
+    std::function<void (bool)> onAutoUpdate, onInfo;
     std::function<void (int)> onCursorMode;
     std::function<void()> onSupport;
     juce::String updateStatus;
 
 private:
-    enum { Appearance, Language, Window, Cursor, Audio, Updates, Reset, NumSections };
+    enum { Appearance, Look, Language, Window, Cursor, Audio, Updates, Reset, NumSections };
 
     juce::Rectangle<int> cardBounds() const;
     int bodyHeight (int section) const;
+    int headerAt (juce::Point<int>) const;   // aufklappbarer Titel unter der Maus, sonst -1
     bool sectionVisible (int section) const { return section != Audio || standalone; }
     void ensureFits (int keepOpen);
 
-    bool openSection[NumSections] = { true, false, false, false, false, false, false };
+    bool openSection[NumSections] = { true, false, false, false, false, false, false, false };
     juce::Rectangle<int> headerRect[NumSections], bodyRect[NumSections];
 
     juce::TextButton closeButton;
+    juce::Rectangle<int> lookRow[3];   // Theme, Potentiometer LED, Tempo Fader LED
+    juce::Rectangle<int> infoRow;      // Infofenster, unter dem Mauszeiger
+    juce::TextButton infoOn, infoOff;
+    juce::TextButton lookCarbon, lookBoard, knobLedOn, knobLedOff, faderLedOn, faderLedOff;
     juce::TextButton themeAuto, themeLight, themeDark, langDE, langEN, winFull, winWindow,
                      audioOpen, audioRelease, resetButton, updAuto, updNow, curHand, curHandMiddle, curCross, curStd,
                      supportButton;
@@ -271,6 +339,7 @@ public:
     ~TipsPanel() override;
     void openSupport();   // Tipps öffnen, Support aufklappen, Social-Links 3x gelb blinken
     std::function<void()> onChangelog, onPreAlpha, onLegal;
+    void addInfos (InfoTexts&);
     void open();
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -336,15 +405,13 @@ public:
 
     void paint (juce::Graphics&) override;
     void resized() override;
-    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
     void setZoomDisplay (float zoom);
     void setStandalone (bool isStandalone);
     void applyCursor();
+    std::optional<juce::MouseCursor> cursorFor (juce::Component&);   // Mauszeiger für die Fläche unter der Maus
 
     std::function<void (float)> onZoomChange;
-    std::function<void (int)> onWheelZoom;
-    void showToast (const juce::String& t) { toast.show (t); }
     std::function<void()> onAudioSettings;
     std::function<void()> onFitZoom;
     std::function<void (bool)> onWindowMode;
@@ -421,15 +488,18 @@ private:
     // Beobachtet alle Klicks in der Oberfläche (geschlossene Hand, Hitmarker)
     struct ClickWatcher : public juce::MouseListener
     {
-        std::function<void (const juce::MouseEvent&)> down, up, enter;
-        void mouseEnter (const juce::MouseEvent& e) override { if (enter) enter (e); }
+        std::function<void (const juce::MouseEvent&)> down, up;
         void mouseDown (const juce::MouseEvent& e) override { if (down) down (e); }
         void mouseUp (const juce::MouseEvent& e) override   { if (up) up (e); }
     } clickWatcher;
-    juce::Component::SafePointer<juce::Component> pressedComp;
-    static bool isClickable (juce::Component* c);
+    CursorTheme::Mode cursorMode = CursorTheme::Hand;
+    bool mousePressed = false;
     juce::Image carbon;
-    std::unique_ptr<juce::Drawable> housiLogo;   // Housi-Logo (Resources\HousiLogo.svg), auf dem Pult links neben MUTE
+    juce::Image boardTile;                          // Platine (Theme Leiterplatte), in der Auflösung boardScale
+    float boardScale = 0.0f, boardWanted = 0.0f;
+    int boardStill = 0;                             // Bilder seit der letzten Grössenänderung
+    // Housi-Logo (Resources\HousiLogo.svg), unter dem Schriftzug neben dem Phasen-Abzeichen: weiss auf dunkel, Original auf hell
+    std::unique_ptr<juce::Drawable> housiLogo, housiLogoLight;
     juce::Path logoPath;   // Schriftzug SHUTTERED (Hypik) als Vektor, aus Resources/ShutteredSchriftzug.svg
 
     EnvelopeView envelope;
@@ -458,14 +528,21 @@ private:
     juce::ComboBox soundNoteBox, muteNoteBox;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> soundNoteAttachment, muteNoteAttachment;
 
-    juce::TextButton syncButton { "DAW SYNC" }, bpmSyncButton { "BPM SYNC" }, invertButton { "INVERT" },
-                     muteButton { "MUTE" };
+    juce::TextButton syncButton { "DAW SYNC" }, bpmSyncButton { "BPM SYNC" }, invertButton { "INVERT" };
+    PowerButton powerButton;
+    KillButton killButton;
+    BootScreen bootScreen;
+    bool shownPower = true;                  // zuletzt angezeigter Zustand
+    double bootStart = 0.0;
+    bool lampsOn() const { return shownPower && (bootScreen.time < 0.0 || bootScreen.time >= BootScreen::ledTestEnd); }
+    void powerTick();
+    void ledTest (double seconds);           // seconds < 0 = Test beenden
     void setSyncMode (int mode); // 0 = aus, 1 = DAW SYNC, 2 = BPM SYNC
     TransportButton playButton { TransportButton::PlayKind }, pauseButton { TransportButton::PauseKind },
                     stopButton { TransportButton::StopKind }, recordButton { TransportButton::RecordKind };
     juce::TextButton muteChip;
     bool wasCoupled = false;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> invertAttachment, muteAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> invertAttachment;
 
     GlassOverlay glass;
     Toast toast;
@@ -489,6 +566,12 @@ private:
     // Tipps-Taste blinkt beim ersten Start
     int blinkFrames = 0;
 
+    // Infofenster beim Darüberschweben
+    void fillInfos();
+    juce::String infoFor (juce::Component&) const;
+    InfoTexts infos;
+    InfoHover infoHover { *this };
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainPanel)
 };
 
@@ -504,11 +587,9 @@ public:
     void resized() override;
     void parentHierarchyChanged() override;
     bool keyPressed (const juce::KeyPress&) override;
-    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
 private:
     void setZoom (float z);
-    void wheelZoom (int dir);
     void setFullscreen (bool full);
     bool isFullscreen() const;
     void layoutHolder();

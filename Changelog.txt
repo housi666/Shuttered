@@ -1,4 +1,4 @@
-Shuttered v1.4.12 · Build 48 · 2026-12-30
+Shuttered v1.7.3 · Build 58 · 2026-12-31
 
 SHUTTERED – CHANGELOG
 Neueste Version zuerst. Zeiten = Schweizer Zeit
@@ -7,6 +7,58 @@ Hinweis: Build-Nummern werden ab v1.3.0 fortlaufend gezählt (Build 31 = 31. Ver
 Frühere Builds hatten Zeitstempel; unbekannte Angaben stehen als "-".
 
 ** BETA **
+v1.7.3 · Build 58 · 31.12.2026 17:45
+- Behoben: KILL wurde beim Laden eines Projekts immer losgelassen, auch wenn die Hüllkurve in der DAW auf 1 steht. Der Wert bleibt jetzt wie gespeichert
+- Behoben: Steht der Regler in der DAW genau in der Mitte (On), leuchten KILL und Powerbutton jetzt auch. Vorher wirkte nur der Bypass
+- Behoben: Powerbutton konnte bei schnellem Klicken einen Klick verpassen. Er schaltet jetzt schon beim Drücken
+- Besser: Tipp zu KILL erklärt, wie man die Taste in Reaper aufnimmt (Hüllkurve scharf, Touch, Latch oder Write)
+
+v1.7.2 · Build 57 · 31.12.2026 17:38
+- Besser: Infofenster zeigen jeden Tipp auf einer eigenen Zeile, das ist übersichtlicher
+
+v1.7.1 · Build 56 · 31.12.2026 17:25
+- Besser: Housi-Logo beim Einschalten deutlich grösser, zusammen mit «made by» genau in der Mitte des Displays
+
+v1.7.0 · Build 55 · 31.12.2026 17:07
+- Neu: Powerbutton schaltet bei jedem Klick um und gehört nur noch zum Plugin. Aus: Der Ton läuft unverändert durch, alle Anzeigen und LEDs sind dunkel, die Regler gesperrt
+- Neu: Beim Einschalten über den Powerbutton LED-Test, Animation mit dem Schriftzug SHUTTERED und danach «made by» mit Housi-Logo. Der Shutter wirkt dabei sofort
+- Neu: Taste KILL links neben dem Powerbutton: Solange gedrückt, läuft der Ton ohne Shutter durch, der Powerbutton leuchtet violett, das Gerät bleibt an
+- Besser: In der DAW ist neu «Kill» automatisierbar (1 = gedrückt, 0 = losgelassen) statt «Power». Automation auf «Power» aus Build 54 wirkt nicht mehr
+- Besser: Housi-Logo unter dem Schriftzug rechts neben BETA statt auf dem Pult
+
+v1.6.0 · Build 54 · 31.12.2026 16:48
+- Neu: Runder Powerbutton statt der MUTE-Taste, so gross wie die Potis: grün = ein, rot = aus. Er schaltet nur Shuttered, nicht die Spur. Bei Aus läuft der Ton unverändert durch, ohne Gate und ohne IN, VOLUME und OUT, weich überblendet
+- Neu: Ein und Aus lässt sich in der DAW automatisieren (Parameter «Power», 1 = ein, 0 = aus). Der Zustand steht im Projekt, nicht im Preset
+- Neu: Infofenster beim Darüberschweben über Tasten, Potis und Anzeigen (Rules P69), ein- und ausschaltbar unter Einstellungen > Mauszeiger & Infofenster, Vorgabe ein
+- Fix: Tipps «Feine Schritte» und «Attack & Release» nannten falsche Schrittweiten und Einheiten
+- Intern: Parameter «Mute» entfernt. Projekte bis 1.5.2, die mit MUTE stumm waren, sind wieder hörbar, alte Automation auf «Mute» wirkt nicht mehr. Neue Datei InfoHover.h
+
+v1.5.2 · Build 53 · 31.12.2026 11:09
+- Besser: Zoom mit dem Mausrad entfernt, auch Ctrl + Mausrad (Housi). Zoom über das Menü neben TIPPS, die Einstellungen oder durch Ziehen am Fenster. Über Potis und Tempo-Fader ändert das Mausrad weiterhin den Wert
+- Intern: Meldung «Mit dem Mausrad zoomen» beim Start und den Code dazu entfernt
+
+v1.5.1 · Build 52 · 30.12.2026 21:20
+- Fix: Dateiversion von Shuttered.exe und Shuttered.vst3 stimmt wieder (Eigenschaften > Details). Seit v1.4.5 stand dort immer 1.4.5, weil JUCE sie nur bei einem neuen Icon neu erzeugt. Update-Funktion und Installer waren nicht betroffen
+
+v1.5.0 · Build 51 · 30.12.2026 21:08
+- Neu: Theme «Leiterplatte» zusätzlich zu Carbon: Glasplatten mit Schrauben über einer dunklen Leiterplatte (Einstellungen > Theme), immer dunkel
+- Neu: Potis aus Glas mit leuchtendem Ring, in beiden Themes. Einstellung «Potentiometer LED» schaltet den Ring ein und aus, die LED-Punkte bleiben
+- Neu: Tempo-Fader statt Tempo-Drehrad, in beiden Themes. Er steht immer in der Mitte: je weiter gezogen, desto schneller ändert sich das Tempo, beim Loslassen springt er zurück. Einstellung «Tempo Fader LED»: leuchtender Griff oder Kappe
+- Besser: SPEICHERN, SPEICHERN ALS, DUPLIZIEREN, UMBENENNEN und LÖSCHEN in Petrol, in beiden Themes
+- Besser: Kurven-Tasten genau mittig zwischen Wertefeld und unterem Rand der Karte
+- Besser: Hinweis unter dem BPM-Wert ist nicht mehr abgeschnitten
+- Intern: neue Dateien Design.h und BoardArt.h, je ein SVG pro Theme (Shuttered-Theme-Carbon.svg, Shuttered-Theme-Leiterplatte.svg)
+
+v1.4.14 · Build 50 · 30.12.2026 20:16
+- Besser: Mauszeiger zeigt auch über Potis und Tempo-Drehrad den Zeigefinger bzw. Mittelfinger, beim Packen die Faust
+
+v1.4.13 · Build 49 · 30.12.2026 20:08
+- Neu: Potis drehen um ihre Mitte: beim Ziehen zeigt der Strich immer zur Maus. Shift oder Ctrl = zehnmal feiner, ein Klick ohne Ziehen ändert nichts
+- Besser: Alle anklickbaren Flächen zeigen beim Darüberschweben den Zeigefinger bzw. Mittelfinger, auch die Titel zum Auf- und Zuklappen, Kurven-Tasten, Werte unter den Reglern und die Auswahlmenüs
+- Besser: Mauszeiger «Standard» ist überall der normale Windows-Pfeil
+- Besser: Kurven-Menü sieht aus wie die anderen Auswahlmenüs
+- Intern: Der Mauszeiger wird an einer einzigen Stelle bestimmt, build.bat öffnet keinen Ordner mehr (Rules P68)
+
 v1.4.12 · Build 48 · 30.12.2026 18:40
 - Neu: Mauszeiger wählbar mit Zeigefinger oder Mittelfinger (Einstellungen > Mauszeiger), dazu wie bisher Fadenkreuz und Standard
 - Besser: alle Mauszeiger neu und selbst gezeichnet, in einheitlichem Stil

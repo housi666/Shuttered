@@ -1,10 +1,13 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <BinaryData.h>
 #include "Lang.h"
+#include "Design.h"
 #include <cmath>
+#include <functional>
+#include <optional>
 
 //==============================================================================
 // Farben
@@ -100,6 +103,24 @@ namespace Theme
         return p;
     }
 
+    // Theme Leiterplatte: immer dunkel, Anzeigen leicht durchsichtig
+    inline const Palette& boardPalette()
+    {
+        static const Palette p = []
+        {
+            Palette b = darkPalette();
+            b.card1    = juce::Colour (0xd6091420);
+            b.card2    = juce::Colour (0xd6060c14);
+            b.cardLine = juce::Colour (0x479fc7ff);
+            b.well     = juce::Colour (0xff050c0c);
+            b.combo    = juce::Colour (0xe0171b21);
+            b.editorBg = juce::Colour (0xff12151a);
+            b.version  = juce::Colour (0xffa4abb4);
+            return b;
+        }();
+        return p;
+    }
+
     inline Mode& mode()
     {
         static Mode m = []
@@ -119,12 +140,14 @@ namespace Theme
 
     inline bool isDark()
     {
+        if (Design::isBoard())
+            return true;
         if (mode() == Auto)
             return juce::Desktop::getInstance().isDarkModeActive();
         return mode() == Dark;
     }
 
-    inline const Palette& get() { return isDark() ? darkPalette() : lightPalette(); }
+    inline const Palette& get() { return Design::isBoard() ? boardPalette() : isDark() ? darkPalette() : lightPalette(); }
 
     inline juce::String modeName (Mode m)
     {
@@ -178,6 +201,8 @@ inline juce::Image makeCarbonTile()
 //   Button: "style" = "hw" (Hardware-Taste mit Hintergrundbeleuchtung) oder "screen" (Touchscreen),
 //           "primary" (hervorgehoben), "dirty" (gelber Punkt = geändert)
 //   ComboBox: "dirty"
+//   Powerbutton: "off" = Gerät aus, alle Lichter dunkel. "test" = LED-Test beim Einschalten
+//                (Slider: 0..1 = so weit leuchtet der Kranz, Button: true = leuchtet)
 //==============================================================================
 // Gemeinsamer Glanz-Takt fuer alle Tasten (ein Rhythmus, Streifen laeuft ueber den Bildschirm)
 class ShineClock : private juce::Timer, private juce::DeletedAtShutdown
@@ -257,6 +282,16 @@ public:
 
     //==========================================================================
     // Drehknopf mit eckigem LED-Kranz
+    // Mauszeiger: MainPanel entscheidet zentral für alle Flächen (leer = wie JUCE)
+    std::function<std::optional<juce::MouseCursor> (juce::Component&)> cursorFor;
+    juce::MouseCursor getMouseCursorFor (juce::Component& c) override
+    {
+        if (cursorFor)
+            if (auto cursor = cursorFor (c))
+                return *cursor;
+        return LookAndFeel_V4::getMouseCursorFor (c);
+    }
+
     void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float pos,
                            float a0, float a1, juce::Slider& s) override
     {
@@ -268,14 +303,29 @@ public:
         auto& props = s.getProperties();
 
         const Colour led    = ConsoleColours::fromVar (props["led"], ConsoleColours::green);
-        const bool active   = props.contains ("active") ? (bool) props["active"] : true;
+        const bool testing  = props.contains ("test");
+        const bool off      = (bool) props["off"] && ! testing;
+        const float testTo  = testing ? (float) (double) props["test"] : 0.0f;
+        const bool active   = testing || (! off && (props.contains ("active") ? (bool) props["active"] : true));
+        const bool dimmed   = ! active && ! off;   // gesperrt (falscher Modus): blass. Aus: nur dunkel
         const bool bipolar  = props.contains ("bipolar") && (bool) props["bipolar"];
         const bool rainbow  = props.contains ("rainbow") && (bool) props["rainbow"];
         const int n         = jmax (2, props.contains ("ledCount") ? (int) props["ledCount"] : 21);
 
+        // Farbiger Schein auf der Platte (nur mit Potentiometer LED)
+        const bool ringOn = Design::knobLed() && ! off && (! testing || testTo > 0.0f);
+        if (ringOn && active)
+        {
+            const float gr = jmin (area.getWidth() * 0.5f, size * 0.62f);
+            ColourGradient halo (led.withAlpha (0.30f), c.x, c.y, led.withAlpha (0.0f), c.x + gr, c.y, true);
+            halo.addColour (0.6, led.withAlpha (0.16f));
+            g.setGradientFill (halo);
+            g.fillEllipse (c.x - gr, c.y - gr, gr * 2.0f, gr * 2.0f);
+        }
+
         const float ringR = size * 0.45f;
-        const float ledW  = jmax (3.0f, jmin (size * 0.075f, ringR * (a1 - a0) / (float) n * 0.62f));
-        const float ledH  = jmax (3.0f, size * 0.065f);
+        const float ledW  = jmax (3.0f, jmin (size * 0.065f, ringR * (a1 - a0) / (float) n * 0.62f));
+        const float ledH  = jmax (3.0f, size * 0.057f);
 
         for (int i = 0; i < n; ++i)
         {
@@ -286,10 +336,11 @@ public:
             const float half = 0.5f / (float) (n - 1);
             bool lit = bipolar ? (t >= jmin (0.5f, pos) - half && t <= jmax (0.5f, pos) + half)
                                : (t <= pos + half * 0.5f);
+            if (testing) lit = testTo > 0.0f && t <= testTo;
             lit = lit && active;
 
             // Blitz (SYNC KNOBS eingeschaltet): alle LEDs kurz grün
-            const int flashMode = props.contains ("flash") ? (int) props["flash"] : 0;
+            const int flashMode = ! testing && ! off && props.contains ("flash") ? (int) props["flash"] : 0;
             const bool flash = flashMode == 1;
             if (flashMode == 1) lit = true;
             if (flashMode == 2) lit = false;
@@ -324,35 +375,92 @@ public:
             }
         }
 
-        // Knopf
-        const float kr = size * 0.32f;
-        g.setColour (Colours::black.withAlpha (0.55f));
-        g.fillEllipse (c.x - kr + 1.5f, c.y - kr + 4.0f, kr * 2.0f, kr * 2.0f);
+        // Knopf aus Glas (Entwurf von Housi, 30.12.2026): Glasscheibe, leuchtender Ring, dunkle Kappe
+        const float u = size / 82.0f;
+        auto circle = [&c, u] (float radius) { return Rectangle<float> (radius * 2.0f * u, radius * 2.0f * u).withCentre (c); };
 
-        g.setGradientFill (ColourGradient (Colour (0xff565a61), c.x, c.y - kr,
-                                           Colour (0xff141518), c.x, c.y + kr, false));
-        g.fillEllipse (c.x - kr, c.y - kr, kr * 2.0f, kr * 2.0f);
+        g.setColour (Colours::black.withAlpha (active ? 0.11f : 0.06f));
+        for (int k = 0; k < 4; ++k)
+            g.fillEllipse (circle (30.0f + (float) k * 1.5f).translated (0.0f, 3.5f * u));
 
-        g.setColour (Colours::black.withAlpha (0.32f));
-        for (int k = 0; k < 40; ++k)
+        if (dimmed)
+            g.beginTransparencyLayer (0.45f);
+
+        const auto glass = circle (30.0f);
+        g.setColour (Colour (0xff101216).withAlpha (Design::isBoard() ? 0.35f : 0.75f));
+        g.fillEllipse (glass);
+        if (ringOn)
         {
-            const float ang = MathConstants<float>::twoPi * (float) k / 40.0f;
-            g.drawLine (c.x + kr * 0.84f * std::sin (ang), c.y - kr * 0.84f * std::cos (ang),
-                        c.x + kr * std::sin (ang),         c.y - kr * std::cos (ang), 1.0f);
+            g.setColour (led.withAlpha (0.10f));
+            g.fillEllipse (glass);
+        }
+        {
+            const Point<float> light (c.x - 9.0f * u, c.y - 15.0f * u);
+            ColourGradient shade (Colours::white.withAlpha (0.30f), light, Colours::white.withAlpha (0.16f), light.translated (54.0f * u, 0.0f), true);
+            shade.addColour (0.5, Colours::white.withAlpha (0.05f));
+            g.setGradientFill (shade);
+            g.fillEllipse (glass);
+            g.setGradientFill (Design::glassEdge (glass));
+            g.drawEllipse (glass, 1.4f * u);
         }
 
-        const float cr = kr * 0.78f;
-        g.setGradientFill (ColourGradient (Colour (0xff44484f), c.x, c.y - cr,
-                                           Colour (0xff1c1e22), c.x, c.y + cr, false));
-        g.fillEllipse (c.x - cr, c.y - cr, cr * 2.0f, cr * 2.0f);
-        g.setColour (Colours::white.withAlpha (0.09f));
-        g.drawEllipse (c.x - cr, c.y - cr, cr * 2.0f, cr * 2.0f, 1.0f);
+        // Ring im Glas
+        const auto ring = circle (25.5f);
+        if (ringOn)
+        {
+            for (const float w : { 7.0f, 4.5f })
+            {
+                g.setColour (led.withAlpha (active ? 0.16f : 0.06f));
+                g.drawEllipse (ring, w * u);
+            }
+            g.setColour (led.withAlpha (active ? 0.95f : 0.35f));
+        }
+        else
+            g.setColour (Colour (0xff8d949c).withAlpha (0.30f));
+        g.drawEllipse (ring, 1.6f * u);
 
-        const float ang = a0 + pos * (a1 - a0);
-        const Point<float> p1 (c.x + cr * 0.25f * std::sin (ang), c.y - cr * 0.25f * std::cos (ang));
-        const Point<float> p2 (c.x + cr * 0.92f * std::sin (ang), c.y - cr * 0.92f * std::cos (ang));
-        g.setColour (Colours::white.withAlpha (active ? 0.95f : 0.4f));
-        g.drawLine (Line<float> (p1, p2), jmax (2.0f, size * 0.035f));
+        g.setColour (Colours::white.withAlpha (0.22f));
+        for (int k = 0; k < 36; ++k)
+        {
+            const float t = MathConstants<float>::twoPi * (float) k / 36.0f;
+            const Point<float> d (std::sin (t) * u, -std::cos (t) * u);
+            g.drawLine (Line<float> (c + d * 21.0f, c + d * 23.5f), 0.8f * u);
+        }
+
+        // Kappe
+        const auto cap = circle (19.5f);
+        ColourGradient capFill (Colour (0xff4a5059), cap.getX() + cap.getWidth() * 0.2f, cap.getY(), Colour (0xff0c0e10), cap.getX() + cap.getWidth() * 0.6f, cap.getBottom(), false);
+        capFill.addColour (0.5, Colour (0xff1c1f24));
+        g.setGradientFill (capFill);
+        g.fillEllipse (cap);
+        g.setColour (Colours::white.withAlpha (0.28f));
+        g.drawEllipse (cap, 0.9f * u);
+        g.setGradientFill (ColourGradient (Colours::white.withAlpha (0.14f), c.x, cap.getY(), Colours::white.withAlpha (0.03f), c.x, c.y, false));
+        g.fillEllipse (Rectangle<float> (30.0f * u, 18.0f * u).withCentre ({ c.x, c.y - 9.0f * u }));
+
+        // Lichtreflex am Glasrand oben links
+        Path reflex;
+        reflex.addCentredArc (c.x, c.y, 27.7f * u, 27.7f * u, 0.0f, -1.25f, -0.25f, true);
+        g.setColour (Colours::white.withAlpha (0.50f));
+        g.strokePath (reflex, PathStrokeType (1.8f * u, PathStrokeType::curved, PathStrokeType::rounded));
+
+        // Strich
+        const float linePos = props.contains ("dragPos") ? (float) (double) props["dragPos"] : pos;   // beim Ziehen zur Maus
+        const float ang = a0 + linePos * (a1 - a0);
+        const Point<float> dir (std::sin (ang) * u, -std::cos (ang) * u);
+        Path line;
+        line.startNewSubPath (c + dir * 5.0f);
+        line.lineTo (c + dir * 23.0f);
+        if (ringOn)
+        {
+            g.setColour (led.withAlpha (0.35f));
+            g.strokePath (line, PathStrokeType (5.5f * u, PathStrokeType::curved, PathStrokeType::rounded));
+        }
+        g.setColour (off ? Colour (0xff8d949c) : Colours::white);
+        g.strokePath (line, PathStrokeType (2.6f * u, PathStrokeType::curved, PathStrokeType::rounded));
+
+        if (dimmed)
+            g.endTransparencyLayer();
     }
 
     //==========================================================================
@@ -397,6 +505,7 @@ public:
     static juce::Colour glassColourFor (juce::Button& b)
     {
         auto& p = b.getProperties();
+        if ((bool) p["off"] && ! (bool) p["test"]) return juce::Colour (0xff59616b);
         if (p.contains ("glass")) return ConsoleColours::fromVar (p["glass"], ConsoleColours::accent);
         if ((bool) p["danger"]) return ConsoleColours::red;
         if (p["style"].toString() == "hw") return ConsoleColours::fromVar (p["led"], ConsoleColours::green);
@@ -424,6 +533,38 @@ public:
 
         g.setColour (glow.withAlpha (0.45f));
         g.drawRoundedRectangle (r, corner, 1.0f);
+    }
+
+    // Theme Leiterplatte: neutrale Glas-Tasten, eingeschaltete leuchten in ihrer Farbe
+    static bool boardButtonLit (juce::Button& b)
+    {
+        auto& p = b.getProperties();
+        return b.isEnabled() && (b.getToggleState() || (bool) p["test"] || (bool) p["primary"] || (bool) p["danger"]);
+    }
+
+    static juce::Colour boardButtonColour (juce::Button& b)
+    {
+        auto& p = b.getProperties();
+        if (p["style"].toString() == "hw") return ConsoleColours::fromVar (p["led"], ConsoleColours::green);
+        if ((bool) p["danger"])            return ConsoleColours::red;
+        return juce::Colour (0xff25b4ec);
+    }
+
+    static void drawBoardButton (juce::Graphics& g, juce::Button& b, juce::Rectangle<float> r, float corner)
+    {
+        using namespace juce;
+        if (boardButtonLit (b))
+        {
+            const auto c = boardButtonColour (b);
+            const bool danger = (bool) b.getProperties()["danger"];
+            Design::softGlow (g, r, corner, c, 2.0f, 0.5f);
+            Design::fillButton (g, r, corner, c.withMultipliedBrightness (danger ? 0.70f : 0.95f), c.withMultipliedBrightness (danger ? 0.32f : 0.58f),
+                                c.interpolatedWith (Colours::white, 0.5f), c.interpolatedWith (Colours::white, 0.2f));
+            return;
+        }
+        const float a = b.isEnabled() ? 1.0f : 0.5f;
+        Design::fillButton (g, r, corner, Colour (0xff3a4049).withAlpha (0.88f * a), Colour (0xff14171c).withAlpha (0.88f * a),
+                            Colours::white.withAlpha (0.55f * a), Colours::white.withAlpha (0.14f * a));
     }
 
     // Glanz: festes Licht oben + schraeges Lichtband (Steigung 0.7), gemeinsam fuer alle Tasten
@@ -498,10 +639,15 @@ public:
         auto col = glassColourFor (b);
         if (! enabled)
             col = col.withMultipliedBrightness (0.35f).withMultipliedSaturation (0.5f);
-        else if ((hw || b.getClickingTogglesState()) && ! b.getToggleState())
+        else if ((hw || b.getClickingTogglesState()) && ! b.getToggleState() && ! (bool) props["test"])
             col = col.withMultipliedBrightness (0.5f);
 
-        drawGlassSurface (g, r, corner, col);
+        if ((bool) props["petrol"] && enabled)   // Preset-Tasten: in beiden Themes gleich
+            Design::fillButton (g, r, corner, Colour (0xff2f7f95), Colour (0xff12404f), Colour (0xff6fc6dc), Colour (0xff6fc6dc));
+        else if (Design::isBoard())
+            drawBoardButton (g, b, r, corner);
+        else
+            drawGlassSurface (g, r, corner, col);
 
         if (down && enabled)   // Klick-Animation: Rahmen in Akzentfarbe
         {
@@ -512,7 +658,7 @@ public:
         if (enabled)
             drawGloss (g, b, r, corner);
 
-        if (hw && (bool) props["dirty"])
+        if (hw && (bool) props["dirty"] && ! (bool) props["off"])
         {
             g.setColour (ConsoleColours::yellow);
             g.fillEllipse (r.getRight() - 11.0f, r.getY() + 5.0f, 6.0f, 6.0f);
@@ -529,6 +675,9 @@ public:
                  : (highlighted || down) ? ConsoleColours::accent
                  : lit                   ? Colour (0xffeef1f6)
                                          : ConsoleColours::silk;
+        // Helle Leuchtfarben (Grün, Gelb) im Theme Leiterplatte: dunkle Schrift
+        if (hw && Design::isBoard() && boardButtonLit (b) && boardButtonColour (b).getPerceivedBrightness() > 0.75f)
+            c = Colour (0xff04210d);
         g.setColour (c);
         g.setFont (getTextButtonFont (b, b.getHeight()));
         g.drawFittedText (b.getButtonText(), b.getLocalBounds().reduced (4).translated (0, down ? 1 : 0), Justification::centred, 1);
@@ -549,14 +698,15 @@ public:
         using namespace juce;
         const auto r = Rectangle<float> (0.0f, 0.0f, (float) width, (float) height).reduced (1.0f);
         const float rad = jmin (9.0f, r.getHeight() * 0.5f);
-        const bool dirty = (bool) box.getProperties()["dirty"];
+        const bool off = (bool) box.getProperties()["off"];   // Gerät aus: Anzeige dunkel
+        const bool dirty = (bool) box.getProperties()["dirty"] && ! off;
         const bool onPanel = (bool) box.getProperties()["onPanel"]; // auf dem dunklen Pult
         const Colour ink = onPanel ? Colours::white : Theme::get().ink;
 
         g.setColour (box.findColour (ComboBox::backgroundColourId));
         g.fillRoundedRectangle (r, rad);
         g.setColour (dirty ? ConsoleColours::yellow.withAlpha (0.85f)
-                           : (box.hasKeyboardFocus (true) ? ConsoleColours::accent.withAlpha (0.6f) : ink.withAlpha (onPanel ? 0.10f : 0.14f)));
+                           : (box.hasKeyboardFocus (true) ? ConsoleColours::accent.withAlpha (0.6f) : onPanel && box.isEnabled() ? ConsoleColours::accent.withAlpha (0.55f) : ink.withAlpha (onPanel ? 0.10f : 0.14f)));
         g.drawRoundedRectangle (r.reduced (0.5f), rad, 1.0f);
 
         // Pfeil
@@ -565,7 +715,7 @@ public:
         arrow.startNewSubPath (ax - 4.0f, ay - 2.0f);
         arrow.lineTo (ax, ay + 2.5f);
         arrow.lineTo (ax + 4.0f, ay - 2.0f);
-        g.setColour (box.findColour (ComboBox::arrowColourId).withAlpha (box.isEnabled() ? 0.9f : 0.3f));
+        g.setColour (box.findColour (ComboBox::arrowColourId).withAlpha (box.isEnabled() ? 0.9f : off ? 0.12f : 0.3f));
         g.strokePath (arrow, PathStrokeType (1.6f, PathStrokeType::curved, PathStrokeType::rounded));
     }
 
@@ -578,6 +728,38 @@ public:
     {
         label.setBounds (8, 1, box.getWidth() - 28, box.getHeight() - 2);
         label.setFont (getComboBoxFont (box));
+    }
+
+    //==========================================================================
+    // Infofenster beim Darüberschweben
+    static juce::TextLayout infoLayout (const juce::String& text)
+    {
+        juce::AttributedString as;
+        as.setWordWrap (juce::AttributedString::byWord);
+        as.setLineSpacing (3.0f);           // ein Tipp pro Zeile
+        as.append (text, UIFont::get (13.0f), Theme::get().text);
+        juce::TextLayout layout;
+        layout.createLayout (as, 420.0f);   // breit genug, damit ein Tipp auf einer Zeile bleibt
+        return layout;
+    }
+
+    juce::Rectangle<int> getTooltipBounds (const juce::String& text, juce::Point<int> mouse, juce::Rectangle<int> area) override
+    {
+        const auto layout = infoLayout (text);
+        const int w = (int) std::ceil (layout.getWidth()) + 24, h = (int) std::ceil (layout.getHeight()) + 18;
+        // unter dem Mauszeiger, am unteren Rand darüber
+        const int y = mouse.y + 26 + h > area.getBottom() - 6 ? mouse.y - h - 14 : mouse.y + 26;
+        return juce::Rectangle<int> (mouse.x + 10, y, w, h).constrainedWithin (area.reduced (6));
+    }
+
+    void drawTooltip (juce::Graphics& g, const juce::String& text, int width, int height) override
+    {
+        const auto r = juce::Rectangle<float> ((float) width, (float) height).reduced (0.5f);
+        g.setColour (Theme::get().tooltip);
+        g.fillRoundedRectangle (r, 8.0f);
+        g.setColour (ConsoleColours::accent.withAlpha (0.55f));
+        g.drawRoundedRectangle (r, 8.0f, 1.0f);
+        infoLayout (text).draw (g, juce::Rectangle<float> ((float) width, (float) height).reduced (12.0f, 9.0f));
     }
 
     juce::Font getPopupMenuFont() override { return UIFont::get (15.0f); }

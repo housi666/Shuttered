@@ -1,4 +1,4 @@
-@rem Shuttered v1.4.12 · Build 48 · 2026-12-30
+@rem Shuttered v1.7.3 · Build 58 · 2026-12-31
 @echo off
 rem ============================================================
 rem  Shuttered (auch Housi-Shuttered / Housi Shutter) komplett vom Rechner entfernen

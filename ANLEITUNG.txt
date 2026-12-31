@@ -1,4 +1,4 @@
-Shuttered v1.4.12 · Build 48 · 2026-12-30
+Shuttered v1.7.3 · Build 58 · 2026-12-31
 
 SHUTTERED - VST3-Plugin + Standalone-App
 =======================================
@@ -82,7 +82,12 @@ MODE-SEKTION:
  BPM SYNC  = eigenes, freies Tempo (Plugin und Standalone).
  Ohne Sync = Längen in Millisekunden.
  INVERT    = SOUND und MUTE tauschen.
- MUTE      = Ausgang stumm (unten rechts, wird nicht im Preset gespeichert).
+ POWER     = runde Taste unten rechts: grün = ein, rot = aus. Jeder Klick schaltet um.
+             Aus = Ton unverändert durch, Anzeigen und LEDs dunkel. Steht im Projekt, nicht im Preset.
+             Beim Einschalten laufen LED-Test und Animation, der Shutter wirkt dabei schon.
+ KILL      = links daneben. Solange gedrückt: Ton ohne Shutter, der Powerbutton leuchtet violett.
+ AUTOMATION (Reaper): Hüllkurve für den Parameter "Kill" einblenden, 1 = gedrückt, 0 = losgelassen.
+             Taste aufnehmen: Hüllkurve scharf schalten, Spur auf Touch, Latch oder Write. Trim/Read spielt nur ab.
 
 SYNC KNOBS (oben rechts in SOUND und in MUTE):
  Koppelt die Länge von Sound und Mute: mit Sync LÄNGE SYNC, ohne Sync LÄNGE.
@@ -99,7 +104,6 @@ ERSTER START / HINWEISE:
  - Standalone: Hinweis, dass der Ton aus Sicherheitsgründen stumm ist
  - Hinweis, wo die Anleitung ist (TIPPS) - bei jedem Start, bis
    "Nie wieder anzeigen" gewählt wird
- - zum Schluss die Meldung "Mit Ctrl + Mausrad zoomen"
  Diese Einstellungen stehen in %APPDATA%\Shuttered\Shuttered.settings
  (Datei löschen = alles erscheint wieder wie beim ersten Start).
 
@@ -108,11 +112,11 @@ ANLEITUNG IN DER APP:
  mit Suchfeld, Changelog, wichtigem Hinweis und Support (Instagram / TikTok: @housi_666, Musik auf Bandcamp: housi.bandcamp.com).
 
 EINSTELLUNGEN (Gabelschlüssel oben rechts):
- Darstellung (Hell / Dunkel / Auto), Sprache (DE / EN), Fenster (Vollbild /
- Fenstermodus, Zoom), Mauszeiger (Zeigefinger / Mittelfinger / Fadenkreuz / Standard), Audio (nur Standalone),
+ Darstellung (Hell / Dunkel / Auto), Theme (Carbon / Leiterplatte, Potentiometer LED, Tempo Fader LED), Sprache (DE / EN), Fenster (Vollbild /
+ Fenstermodus, Zoom), Mauszeiger (Zeigefinger / Mittelfinger / Fadenkreuz / Standard), Infofenster beim Darüberschweben (Ein / Aus), Audio (nur Standalone),
  Updates und "Auf Standardwerte zurücksetzen".
- Zoom: Zoom-Menü neben TIPPS oder Ctrl + Mausrad (5-%-Schritte).
- Start-Zoom: Plugin 75 %, Standalone 125 % (im Vollbild).
+ Zoom: Zoom-Menü neben TIPPS oder Fenster ziehen (im Plugin das Fenster der DAW). Das Mausrad zoomt nicht.
+ Startgrösse: 1180 x 680, danach die zuletzt benutzte Grösse.
  F11 = Vollbild an/aus, Esc = zurück in den Fenstermodus (nur Standalone).
 
 UPDATES (GitHub Releases):
@@ -294,6 +298,46 @@ NEU IN 1.2.0
 NEU IN 1.2.1
 ------------
  - Test-Update (Update-Hinweis, Ladefenster, Installation).
+
+NEU IN 1.7.0
+------------
+ - Powerbutton: Aus schaltet auch alle Anzeigen und LEDs dunkel. Beim Einschalten LED-Test und Animation.
+ - Taste KILL: Solange gedrückt, läuft der Ton ohne Shutter durch. In Reaper automatisierbar (Parameter "Kill"),
+   der Parameter "Power" aus 1.6.0 entfällt.
+ - Housi-Logo unter dem Schriftzug, rechts neben BETA.
+
+NEU IN 1.6.0
+------------
+ - Runder Powerbutton statt MUTE: grün = ein, rot = aus. Bei Aus läuft der Ton unverändert durch, die Spur bleibt hörbar.
+ - Ein und Aus in Reaper automatisierbar (Parameter "Power").
+ - Infofenster: Ruht die Maus kurz auf einem Element, steht dort, was es tut. Abschaltbar unter
+   Einstellungen > Mauszeiger & Infofenster.
+ - Projekte, die mit der früheren MUTE-Taste stumm gespeichert wurden, sind wieder hörbar.
+
+NEU IN 1.5.2
+------------
+ - Das Mausrad zoomt nicht mehr. Zoom über das Menü neben TIPPS oder durch Ziehen am Fenster.
+   Über Potis und Tempo-Fader ändert das Mausrad weiterhin den Wert.
+
+NEU IN 1.5.0
+------------
+ - Theme: Unter Einstellungen > Theme zwischen Carbon und Leiterplatte wählen. Die Leiterplatte ist immer dunkel,
+   Hell und Dunkel gelten für Carbon.
+ - Potentiometer LED: leuchtender Ring in den Potis ein oder aus. Die LED-Punkte rundherum bleiben.
+ - Tempo-Fader statt Drehrad: Er steht immer in der Mitte. Nach oben ziehen = schneller, nach unten = langsamer.
+   Je weiter aus der Mitte, desto rascher ändert sich das Tempo. Loslassen: Der Fader springt zurück, das Tempo bleibt.
+   Kurz antippen = ein Schritt (0.1 BPM mit STUFENLOS, sonst 1 BPM). Shift = zehnmal feiner. Das Mausrad geht auch.
+ - Tempo Fader LED: Ein = leuchtender Griff, Aus = Kappe.
+
+NEU IN 1.4.14
+-------------
+ - Mauszeiger: Finger auch über Potis und Tempo-Drehrad, beim Packen die Faust.
+
+NEU IN 1.4.13
+-------------
+ - Potis: packen und um die Mitte drehen, der Strich zeigt immer zur Maus. Shift oder Ctrl gedrückt
+   halten = zehnmal feiner. Unten gibt es keinen Sprung zwischen Minimum und Maximum.
+ - Mauszeiger: alle anklickbaren Flächen zeigen den Finger, «Standard» ist überall der Windows-Pfeil.
 
 NEU IN 1.4.12
 -------------

@@ -1,4 +1,4 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -7,7 +7,7 @@
 
 // Touchscreen-Anzeige der Hüllkurve. Die Punkte und die Sound/Mute-Grenze
 // lassen sich mit der Maus ziehen – die Drehknöpfe folgen automatisch.
-class EnvelopeView : public juce::Component
+class EnvelopeView : public juce::Component, public CursorTheme::Zones
 {
 public:
     explicit EnvelopeView (HousiShutterAudioProcessor& p) : proc (p) { addAndMakeVisible (grip); }
@@ -22,6 +22,7 @@ public:
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
+    CursorTheme::Zone zoneAt (juce::Point<int>) const override;
 
 private:
     enum Handle { None = -1, SoundAttack = 0, SoundRelease, Boundary, MuteAttack, MuteRelease, NumHandles };

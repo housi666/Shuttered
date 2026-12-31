@@ -1,4 +1,4 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #include "PresetManager.h"
 #include "Lang.h"
 #include <cmath>
@@ -74,6 +74,7 @@ bool PresetManager::save (const String& name)
 
     auto state = apvts.copyState();
     state.removeProperty ("presetName", nullptr);
+    state.removeChild (state.getChildWithProperty ("id", "kill"), nullptr);
 
     std::unique_ptr<XmlElement> xml (state.createXml());
     if (xml == nullptr || ! xml->writeTo (fileFor (n)))
@@ -94,11 +95,14 @@ bool PresetManager::load (const String& name)
     if (! tree.isValid() || ! tree.hasType (apvts.state.getType()))
         return false;
 
-    // MUTE gehört nicht zum Preset: aktuellen Zustand behalten
-    const float muteNow = apvts.getRawParameterValue ("mute") != nullptr ? apvts.getRawParameterValue ("mute")->load() : 0.0f;
+    // KILL gehört nicht zum Preset: aktuellen Zustand vor dem Laden eintragen (kein Umschalten im Ton)
+    tree.removeChild (tree.getChildWithProperty ("id", "mute"), nullptr);    // aus Presets bis 1.5.2
+    tree.removeChild (tree.getChildWithProperty ("id", "kill"), nullptr);
+    ValueTree kill ("PARAM");
+    kill.setProperty ("id", "kill", nullptr);
+    kill.setProperty ("value", apvts.getRawParameterValue ("kill")->load(), nullptr);
+    tree.appendChild (kill, nullptr);
     apvts.replaceState (tree);
-    if (auto* m = apvts.getParameter ("mute"))
-        m->setValueNotifyingHost (muteNow > 0.5f ? 1.0f : 0.0f);
     current = sanitise (name);
     snapshotFromTree (tree);
     return true;
@@ -181,7 +185,7 @@ void PresetManager::snapshotFromTree (const ValueTree& tree)
     for (auto* ap : apvts.processor.getParameters())
     {
         auto* p = dynamic_cast<RangedAudioParameter*> (ap);
-        if (p == nullptr || p->paramID == "mute")
+        if (p == nullptr || p->paramID == "kill")
             continue;
 
         const auto child = tree.getChildWithProperty ("id", p->paramID);
@@ -201,7 +205,7 @@ void PresetManager::writeFactory (const String& name, const std::map<String, flo
     for (auto* ap : apvts.processor.getParameters())
     {
         auto* p = dynamic_cast<RangedAudioParameter*> (ap);
-        if (p == nullptr)
+        if (p == nullptr || p->paramID == "kill")
             continue;
 
         const auto it = values.find (p->paramID);

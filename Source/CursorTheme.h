@@ -1,4 +1,4 @@
-// Shuttered v1.4.12 · Build 48 · 2026-12-30
+// Shuttered v1.7.3 · Build 58 · 2026-12-31
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -17,6 +17,15 @@ namespace CursorTheme
     enum Mode { Hand = 0, Crosshair = 1, Standard = 2, HandMiddle = 3 };   // Zahlen stehen in den Einstellungen, nicht ändern
 
     inline bool isHand (Mode m) { return m == Hand || m == HandMiddle; }
+
+    // Komponenten mit eigenen Klickflächen (ohne juce::Button) sagen hier, was unter der Maus liegt.
+    // Welcher Mauszeiger daraus wird, entscheidet allein MainPanel::cursorFor.
+    enum class Zone { None, Button, LeftRight };
+    struct Zones
+    {
+        virtual ~Zones() = default;
+        virtual Zone zoneAt (juce::Point<int>) const = 0;
+    };
 
     inline Mode mode()
     {
@@ -91,8 +100,8 @@ namespace CursorTheme
 
         if (m == Standard)
         {
-            s.normal = s.pressed = MouseCursor (MouseCursor::NormalCursor);
-            s.pointer = MouseCursor (MouseCursor::PointingHandCursor);
+            // überall und immer der normale Windows-Pfeil
+            s.normal = s.pressed = s.pointer = MouseCursor (MouseCursor::NormalCursor);
             return s;
         }
 

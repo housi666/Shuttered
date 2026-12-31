@@ -1,4 +1,4 @@
-# Shuttered v1.4.12 · Build 48 · 2026-12-30
+# Shuttered v1.7.3 · Build 58 · 2026-12-31
 cmake_minimum_required(VERSION 3.22)
 
 # C++-Laufzeit fest einbauen -> Benutzer brauchen KEIN "Visual C++ Redistributable"
@@ -7,14 +7,14 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 #  VERSION: nur hier von Hand aendern (Major.Minor.Patch).
 #  BUILD: fortlaufende Nummer, wird bei jeder Aenderung um 1 erhoeht.
 # =====================================================================
-project(HousiShutter VERSION 1.4.12)
+project(HousiShutter VERSION 1.7.3)
 #  PHASE: Entwicklungsphase, ein Wort ohne Leerzeichen (z. B. Alpha, Beta, Release)
 set(HOUSI_PHASE Beta)
 #  UPDATES: GitHub-Repository, in dem die Releases liegen ("besitzer/name").
 #  Leer lassen = Update-Suche zeigt "noch nicht eingerichtet".
 set(HOUSI_GITHUB_REPO "housi666/Shuttered")
 #  BUILD: fortlaufende Build-Nummer (von Hand bzw. mit jeder Aenderung +1)
-set(HOUSI_BUILD 48)
+set(HOUSI_BUILD 58)
 
 message(STATUS "Shuttered v${PROJECT_VERSION} ${HOUSI_PHASE} (Build ${HOUSI_BUILD})")
 
@@ -54,6 +54,13 @@ juce_add_plugin(HousiShutter
     COPY_PLUGIN_AFTER_BUILD   FALSE
     VST3_CATEGORIES           Fx Dynamics
 )
+
+# JUCE erzeugt die Dateiversion (Eigenschaften > Details) sonst nur neu, wenn sich das Icon aendert
+if(WIN32)
+    get_target_property(HOUSI_INFO_FILE HousiShutter JUCE_INFO_FILE)
+    get_target_property(HOUSI_GEN_DIR HousiShutter JUCE_GENERATED_SOURCES_DIRECTORY)
+    add_custom_command(OUTPUT "${HOUSI_GEN_DIR}/HousiShutter_resources.rc" APPEND DEPENDS "${HOUSI_INFO_FILE}")
+endif()
 
 # Schrift "Inter" (SIL Open Font License) wird ins Programm eingebettet
 juce_add_binary_data(HousiShutterData SOURCES

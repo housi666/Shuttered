@@ -1,0 +1,29 @@
+<!-- Shuttered v1.5.1 · Build 52 · 2026-12-30 -->
+Shuttered (früher Housi-Shuttered) ist ein rhythmisches Gate (Shutter) als VST3-Plugin und Standalone-App für Windows.
+Kostenlos, darf gerne weitergegeben werden. Support: Instagram / TikTok @housi_666
+
+Logo-Schrift: Hypik von Matt Cole Wilson, https://mattcolewilson.com/resources
+
+## Changelog
+### Version 1.5.1 (Beta)
+- Fix: Windows zeigt in den Datei-Eigenschaften die richtige Version (vorher immer 1.4.5)
+
+### Version 1.5.0 (Beta)
+- Neu: Theme «Leiterplatte» zusätzlich zu Carbon (Einstellungen > Theme)
+- Neu: Potis aus Glas mit leuchtendem Ring, in beiden Themes (Potentiometer LED ein oder aus)
+- Neu: Tempo-Fader statt Drehrad, steht immer in der Mitte: je weiter gezogen, desto schneller (Tempo Fader LED ein oder aus)
+- Besser: Preset-Tasten einheitlich in Petrol, Kurven-Tasten mittig
+
+### Version 1.4.14 (Beta)
+- Besser: Mauszeiger zeigt auch über Potis und Tempo-Drehrad den Finger, beim Packen die Faust
+
+### Version 1.4.13 (Beta)
+- Neu: Potis drehen um die Mitte, der Strich zeigt beim Ziehen immer zur Maus (Shift oder Ctrl = feiner)
+- Besser: Der Mauszeiger zeigt auf allen anklickbaren Flächen den Finger
+- Besser: Mauszeiger Standard ist überall der normale Windows-Pfeil
+
+### Version 1.4.12 (Beta)
+- Neu: Mauszeiger mit Zeigefinger oder Mittelfinger wählbar (Einstellungen > Mauszeiger)
+- Besser: alle Mauszeiger neu gezeichnet, in einheitlichem Stil
+- Fix: Die Standalone-App behält geänderte Einstellungen nach dem Neustart
+
